@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/lwmacct/260630-go-hsr-shared/pkg/appmodule"
+	"github.com/lwmacct/260630-go-hsr-shared/pkg/module"
 	"github.com/uptrace/bun"
 
 	"github.com/lwmacct/260605-miniport/internal/config"
@@ -24,19 +24,20 @@ type GithubModule struct {
 	wg     sync.WaitGroup
 }
 
-var _ appmodule.Module = (*GithubModule)(nil)
-var _ appmodule.Closer = (*GithubModule)(nil)
+var _ module.Module = (*GithubModule)(nil)
+var _ module.Closer = (*GithubModule)(nil)
 
-func NewGithubSpec(parent context.Context, cfg *config.Config) appmodule.Spec {
-	module := &GithubModule{}
-	return appmodule.Spec{
-		Name: module.Name(), Schema: applyGithubSchema,
-		Build: func(moduleCtx *appmodule.Context) (appmodule.Module, error) {
+func NewGithubSpec(parent context.Context, cfg *config.Config) module.Spec {
+	github := &GithubModule{}
+	return module.Spec{
+		Name: github.Name(), Schema: applyGithubSchema,
+		Build: func(moduleCtx *module.Context) (module.Module, error) {
 			githubService, err := service.NewGithubService(repository.NewStore(moduleCtx.DB()), githubServiceConfig(cfg.Server.GitHub))
 			if err != nil {
 				return nil, err
 			}
-			built := &GithubModule{value: githubService}
+			built := github
+			built.value = githubService
 			built.startReconciler(parent, cfg.Server.GitHub)
 			return built, nil
 		},

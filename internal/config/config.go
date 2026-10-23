@@ -153,4 +153,4 @@ func DefaultConfig() Config {
 	}
 }
 
-var Manager = cfgm.New(DefaultConfig(), cfgm.AppName("app"))
+var Manager = cfgm.MustNew(DefaultConfig(), cfgm.AppName("app"))

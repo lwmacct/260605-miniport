@@ -4,7 +4,6 @@ import (
 	"context"
 	"strings"
 
-	"github.com/lwmacct/260630-go-hsr-shared/pkg/idgen"
 	"github.com/uptrace/bun"
 )
 
@@ -28,7 +27,7 @@ func (s *Store) FetchPortsvcHostByID(ctx context.Context, id string) (*PortsvcHo
 
 func (s *Store) CreatePortsvcHost(ctx context.Context, host *PortsvcHostRecord) (*PortsvcHostRecord, error) {
 	row := &HostsModel{
-		ID:        idgen.NewUUID7(),
+		ID:        utilNewUUID7(),
 		Name:      host.Name,
 		IP:        host.IP,
 		Spec:      host.Spec,
@@ -136,7 +135,7 @@ func (s *Store) FetchPortsvcDependencyAssetByID(ctx context.Context, id string) 
 
 func (s *Store) CreatePortsvcDependencyAsset(ctx context.Context, asset *PortsvcDependencyAssetRecord) (*PortsvcDependencyAssetRecord, error) {
 	row := &DependenciesModel{
-		ID:              idgen.NewUUID7(),
+		ID:              utilNewUUID7(),
 		Name:            asset.Name,
 		AssetKind:       asset.AssetKind,
 		AssetType:       asset.AssetType,
@@ -232,7 +231,7 @@ func (s *Store) FetchPortsvcServiceGroupByID(ctx context.Context, id string) (*P
 
 func (s *Store) CreatePortsvcServiceGroup(ctx context.Context, group *PortsvcServiceGroupRecord) (*PortsvcServiceGroupRecord, error) {
 	row := &ServiceGroupsModel{
-		ID:          idgen.NewUUID7(),
+		ID:          utilNewUUID7(),
 		Name:        group.Name,
 		Kind:        group.Kind,
 		Status:      group.Status,
@@ -291,7 +290,8 @@ func (s *Store) DeletePortsvcServiceGroup(ctx context.Context, id string) error 
 }
 
 func (s *Store) CountPortsvcServiceGroupsByIDs(ctx context.Context, ids []string) (int, error) {
-	return s.db.NewSelect().Model((*ServiceGroupsModel)(nil)).Where("id IN (?)", bun.List(ids)).Count(ctx)
+	count, err := s.db.NewSelect().Model((*ServiceGroupsModel)(nil)).Where("id IN (?)", bun.List(ids)).Count(ctx)
+	return int(count), err
 }
 
 func (s *Store) ListPortsvcPortGroups(ctx context.Context, params PortsvcPortGroupListFilter) ([]PortsvcPortGroupRecord, error) {
@@ -345,7 +345,7 @@ func (s *Store) FetchPortsvcPortGroupByID(ctx context.Context, id string) (*Port
 
 func (s *Store) CreatePortsvcPortGroup(ctx context.Context, group *PortsvcPortGroupRecord) (*PortsvcPortGroupRecord, error) {
 	row := &PortAllocationsModel{
-		ID:               idgen.NewUUID7(),
+		ID:               utilNewUUID7(),
 		HostID:           group.HostID,
 		PortPrefix:       group.PortPrefix,
 		EnvironmentName:  group.EnvironmentName,
@@ -404,7 +404,8 @@ func (s *Store) DeletePortsvcPortGroups(ctx context.Context, ids []string) error
 }
 
 func (s *Store) CountPortsvcPortGroupsByIDs(ctx context.Context, ids []string) (int, error) {
-	return s.db.NewSelect().Model((*PortAllocationsModel)(nil)).Where("id IN (?)", bun.List(ids)).Count(ctx)
+	count, err := s.db.NewSelect().Model((*PortAllocationsModel)(nil)).Where("id IN (?)", bun.List(ids)).Count(ctx)
+	return int(count), err
 }
 
 func (s *Store) CountPortsvcOverlappingPortGroups(ctx context.Context, currentID string, group *PortsvcPortGroupRecord) (int, error) {
@@ -414,7 +415,8 @@ func (s *Store) CountPortsvcOverlappingPortGroups(ctx context.Context, currentID
 	if currentID != "" {
 		query = query.Where("id != ?", currentID)
 	}
-	return query.Count(ctx)
+	count, err := query.Count(ctx)
+	return int(count), err
 }
 
 func (s *Store) ListPortsvcPortGroupPrefixes(ctx context.Context, excludeID string) ([]int, error) {
@@ -477,7 +479,7 @@ func (s *Store) AddPortsvcServiceGroupPortGroups(ctx context.Context, groups []P
 	rows := make([]ServiceGroupsPortGroupsModel, 0, len(groups))
 	for _, group := range groups {
 		rows = append(rows, ServiceGroupsPortGroupsModel{
-			ID:             idgen.NewUUID7(),
+			ID:             utilNewUUID7(),
 			ServiceGroupID: group.ServiceGroupID,
 			PortGroupID:    group.PortGroupID,
 			Role:           group.Role,
@@ -501,7 +503,7 @@ func (s *Store) FetchPortsvcPortSlotByID(ctx context.Context, id string) (*Ports
 
 func (s *Store) CreatePortsvcPortSlot(ctx context.Context, slot *PortsvcPortSlotRecord) (*PortsvcPortSlotRecord, error) {
 	row := &ServicesModel{
-		ID:            idgen.NewUUID7(),
+		ID:            utilNewUUID7(),
 		PortGroupID:   slot.PortGroupID,
 		Port:          slot.Port,
 		Name:          slot.Name,
@@ -646,7 +648,7 @@ func (s *Store) AddPortsvcPortSlots(ctx context.Context, slots []PortsvcPortSlot
 	for _, slot := range slots {
 		id := slot.ID
 		if !IsUUID7(id) {
-			id = idgen.NewUUID7()
+			id = utilNewUUID7()
 		}
 		rows = append(rows, ServicesModel{
 			ID:            id,
@@ -673,7 +675,7 @@ func (s *Store) AddPortsvcPortGroupAssetLinks(ctx context.Context, links []Ports
 	rows := make([]PortGroupAssetLinksModel, 0, len(links))
 	for _, link := range links {
 		rows = append(rows, PortGroupAssetLinksModel{
-			ID:           idgen.NewUUID7(),
+			ID:           utilNewUUID7(),
 			PortGroupID:  link.PortGroupID,
 			PortSlotID:   link.PortSlotID,
 			AssetID:      link.AssetID,
@@ -695,7 +697,7 @@ func (s *Store) AddPortsvcPortGroupRepositoryLinks(ctx context.Context, links []
 	rows := make([]PortGroupRepositoryLinksModel, 0, len(links))
 	for _, link := range links {
 		rows = append(rows, PortGroupRepositoryLinksModel{
-			ID: idgen.NewUUID7(), PortGroupID: link.PortGroupID, PortSlotID: link.PortSlotID,
+			ID: utilNewUUID7(), PortGroupID: link.PortGroupID, PortSlotID: link.PortSlotID,
 			RepositoryID: link.RepositoryID, RelationType: link.RelationType, Required: link.Required,
 			Notes: link.Notes, CreatedAt: link.CreatedAt, UpdatedAt: link.UpdatedAt,
 		})

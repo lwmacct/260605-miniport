@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/lwmacct/260630-go-hsr-shared/pkg/appmodule"
 	"github.com/lwmacct/260630-go-hsr-shared/pkg/database"
+	"github.com/lwmacct/260630-go-hsr-shared/pkg/module"
 	"github.com/lwmacct/260630-go-hsr-shared/pkg/requestctx"
 
 	"github.com/lwmacct/260605-miniport/internal/config"
@@ -27,7 +27,7 @@ func newDependencies(ctx context.Context, cfg *config.Config) (*dependencies, er
 		return nil, fmt.Errorf("open database: %w", err)
 	}
 
-	modules, err := appmodule.Build(ctx, db,
+	modules, err := module.Build(ctx, db,
 		NewCoreSpec(),
 		NewGithubSpec(ctx, cfg),
 		NewPortsvcSpec(),
@@ -41,8 +41,8 @@ func newDependencies(ctx context.Context, cfg *config.Config) (*dependencies, er
 		db:       db,
 		modules:  modules,
 		auth:     authRuntime,
-		github:   appmodule.MustGet[*GithubModule](modules, "github"),
-		portsvc:  appmodule.MustGet[*PortsvcModule](modules, "portsvc"),
+		github:   module.MustGet[*GithubModule](modules, "github"),
+		portsvc:  module.MustGet[*PortsvcModule](modules, "portsvc"),
 		requests: requestctx.NewMiddleware(cfg.Server.HTTP.TrustedProxies),
 	}, nil
 }

@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/lwmacct/260630-go-hsr-shared/pkg/appmodule"
+	"github.com/lwmacct/260630-go-hsr-shared/pkg/module"
 	"github.com/uptrace/bun"
 
 	"github.com/lwmacct/260605-miniport/internal/handler"
@@ -12,15 +12,15 @@ import (
 
 type CoreModule struct{}
 
-var _ appmodule.Module = (*CoreModule)(nil)
+var _ module.Module = (*CoreModule)(nil)
 
-func NewCoreSpec() appmodule.Spec {
-	module := &CoreModule{}
-	return appmodule.Spec{
-		Name:   module.Name(),
+func NewCoreSpec() module.Spec {
+	core := &CoreModule{}
+	return module.Spec{
+		Name:   core.Name(),
 		Schema: func(context.Context, *bun.DB) error { return nil },
-		Build: func(*appmodule.Context) (appmodule.Module, error) {
-			return module, nil
+		Build: func(*module.Context) (module.Module, error) {
+			return core, nil
 		},
 	}
 }

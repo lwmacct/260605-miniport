@@ -5,7 +5,6 @@ import (
 	"errors"
 	"time"
 
-	"github.com/lwmacct/260630-go-hsr-shared/pkg/idgen"
 	"github.com/uptrace/bun"
 )
 
@@ -16,7 +15,7 @@ func (s *Store) UpsertGithubInstallation(ctx context.Context, item GithubInstall
 		return nil, err
 	}
 	if err != nil {
-		row.ID = idgen.NewUUID7()
+		row.ID = utilNewUUID7()
 		row.CreatedAt = item.CreatedAt
 		if row.CreatedAt.IsZero() {
 			row.CreatedAt = item.UpdatedAt
@@ -116,7 +115,7 @@ func (s *Store) AddGithubConnectionState(ctx context.Context, stateHash string, 
 	if err != nil {
 		return err
 	}
-	row := &GithubConnectionStatesModel{ID: idgen.NewUUID7(), StateHash: stateHash, ExpiresAt: expiresAt, CreatedAt: now}
+	row := &GithubConnectionStatesModel{ID: utilNewUUID7(), StateHash: stateHash, ExpiresAt: expiresAt, CreatedAt: now}
 	_, err = s.db.NewInsert().Model(row).Exec(ctx)
 	return err
 }
@@ -146,7 +145,7 @@ func (s *Store) ReplaceGithubRepositories(ctx context.Context, installationID st
 		for _, item := range items {
 			ids = append(ids, item.GithubRepositoryID)
 			row := &GithubRepositoriesModel{
-				ID: idgen.NewUUID7(), InstallationID: installationID, GithubRepositoryID: item.GithubRepositoryID,
+				ID: utilNewUUID7(), InstallationID: installationID, GithubRepositoryID: item.GithubRepositoryID,
 				NodeID: item.NodeID, OwnerLogin: item.OwnerLogin, Name: item.Name, FullName: item.FullName,
 				HTMLURL: item.HTMLURL, Description: item.Description, DefaultBranch: item.DefaultBranch,
 				Visibility: item.Visibility, Private: item.Private, Fork: item.Fork, Archived: item.Archived,
@@ -226,7 +225,7 @@ func (s *Store) AddGithubWebhookDelivery(ctx context.Context, item GithubWebhook
 		return err
 	}
 	row := &GithubWebhookDeliveriesModel{
-		ID: idgen.NewUUID7(), DeliveryID: item.DeliveryID, Event: item.Event, Action: item.Action,
+		ID: utilNewUUID7(), DeliveryID: item.DeliveryID, Event: item.Event, Action: item.Action,
 		InstallationID: item.InstallationID, Status: item.Status, ReceivedAt: item.ReceivedAt,
 	}
 	result, err := s.db.NewInsert().Model(row).On("CONFLICT (delivery_id) DO NOTHING").Exec(ctx)

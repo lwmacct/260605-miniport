@@ -193,6 +193,7 @@ func setupPortsvcTestApp(t *testing.T) http.Handler {
 	cfg.Server.HTTP.AuthMe.Origins = []string{"http://localhost"}
 	cfg.Server.HTTP.AuthMe.Session.Keys[0].Secret = base64.RawURLEncoding.EncodeToString([]byte(strings.Repeat("k", 32)))
 	cfg.Server.HTTP.AuthMe.StaticToken.Credentials = []statictoken.Credential{{ID: "operator", Name: "Operator", Token: "test-access-token"}}
+	cfg.Server.HTTP.AuthMe.DexGitHub.Enabled = false
 	app := NewApp(&cfg)
 	deps, err := newDependencies(context.Background(), &cfg)
 	require.NoError(t, err)

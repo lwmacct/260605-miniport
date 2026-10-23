@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/lwmacct/260630-go-hsr-shared/pkg/idgen"
+	"uuid"
 
 	"github.com/lwmacct/260605-miniport/internal/repository"
 )
@@ -619,7 +619,7 @@ func (s *PortsvcService) replacePortGroupChildren(ctx context.Context, group Por
 	for idx := range slots {
 		originalID := slots[idx].ID
 		if !repository.IsUUID7(originalID) {
-			slots[idx].ID = idgen.NewUUID7()
+			slots[idx].ID = uuid.NewV7().String()
 		}
 		if originalID != "" {
 			slotIDs[originalID] = slots[idx].ID

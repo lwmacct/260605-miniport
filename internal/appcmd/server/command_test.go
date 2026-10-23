@@ -12,7 +12,7 @@ import (
 )
 
 func TestManagerLoadsTLSCertificateFlags(t *testing.T) {
-	manager := cfgm.New(config.DefaultConfig(), cfgm.WithoutDefaultPaths())
+	manager := cfgm.MustNew(config.DefaultConfig(), cfgm.WithoutDefaultPaths())
 	var loaded *config.Config
 	command := &cli.Command{
 		Name: "server",

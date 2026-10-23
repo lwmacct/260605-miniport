@@ -5,7 +5,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/google/uuid"
+	"uuid"
 )
 
 var ErrNotFound = errors.New("repository not found")
@@ -27,5 +27,9 @@ func IsUniqueViolation(err error) bool {
 
 func IsUUID7(value string) bool {
 	id, err := uuid.Parse(value)
-	return err == nil && id.Version() == 7
+	return err == nil && id[6]>>4 == 7
+}
+
+func utilNewUUID7() string {
+	return uuid.NewV7().String()
 }

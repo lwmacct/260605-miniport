@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/lwmacct/260630-go-hsr-shared/pkg/appmodule"
+	"github.com/lwmacct/260630-go-hsr-shared/pkg/module"
 	"github.com/uptrace/bun"
 
 	"github.com/lwmacct/260605-miniport/internal/handler"
@@ -18,19 +18,18 @@ type PortsvcModule struct {
 	value *service.PortsvcService
 }
 
-var _ appmodule.Module = (*PortsvcModule)(nil)
+var _ module.Module = (*PortsvcModule)(nil)
 
-func NewPortsvcSpec() appmodule.Spec {
-	module := &PortsvcModule{}
-	return appmodule.Spec{
-		Name:     module.Name(),
+func NewPortsvcSpec() module.Spec {
+	portsvc := &PortsvcModule{}
+	return module.Spec{
+		Name:     portsvc.Name(),
 		Requires: []string{"github"},
 		Schema:   applyPortsvcSchema,
-		Build: func(ctx *appmodule.Context) (appmodule.Module, error) {
+		Build: func(ctx *module.Context) (module.Module, error) {
 			store := repository.NewStore(ctx.DB())
-			return &PortsvcModule{
-				value: service.NewPortsvcService(store),
-			}, nil
+			portsvc.value = service.NewPortsvcService(store)
+			return portsvc, nil
 		},
 	}
 }
