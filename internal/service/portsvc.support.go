@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/csv"
 	"errors"
+	"net/netip"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -34,6 +36,33 @@ const (
 	runtimeModeDind           = "dind"
 	runtimeModeHost           = "host"
 )
+
+func utilPortsvcEnums() map[string]map[string]struct{} {
+	return map[string]map[string]struct{}{
+		"port group status": {
+			"available": {}, "planned": {}, "running": {}, "reserved": {}, "stopped": {},
+		},
+		"slot kind":                {"app": {}, "db": {}, "cache": {}, "mq": {}, "middleware": {}},
+		"slot protocol":            {"tcp": {}, "udp": {}, "http": {}, "https": {}, "grpc": {}, "redis": {}, "mysql": {}, "postgres": {}},
+		"slot status":              {"planned": {}, "running": {}, "stopped": {}},
+		"asset kind":               {"repository": {}, "service": {}, "component": {}, "document": {}, "other": {}},
+		"asset type":               {"owned": {}, "opensource": {}, "closed_source": {}, "saas": {}, "third_party": {}, "internal_blackbox": {}, "middleware": {}},
+		"asset provider":           {"manual": {}, "github": {}, "gitlab": {}, "gitea": {}, "vendor": {}, "internal": {}, "other": {}},
+		"asset visibility":         {"unknown": {}, "private": {}, "public": {}, "internal": {}},
+		"asset controllability":    {"unknown": {}, "full": {}, "partial": {}, "vendor": {}, "none": {}},
+		"asset status":             {"active": {}, "disabled": {}},
+		"asset relation type":      utilRelationEnumValues(),
+		"repository relation type": utilRelationEnumValues(),
+		"service group kind":       {"service": {}, "cluster": {}, "stack": {}, "other": {}},
+		"service group status":     {"active": {}, "planned": {}, "stopped": {}},
+	}
+}
+
+func utilRelationEnumValues() map[string]struct{} {
+	return map[string]struct{}{
+		"source": {}, "runtime": {}, "build": {}, "deploy": {}, "infra": {}, "api": {}, "docs": {}, "observability": {},
+	}
+}
 
 type Host = repository.PortsvcHostRecord
 type PortGroup = repository.PortsvcPortGroupRecord
@@ -216,6 +245,29 @@ func utilNowUTC() time.Time {
 	return time.Now().UTC()
 }
 
+func utilValidateEnum(field, value string) error {
+	allowed := utilPortsvcEnums()[field]
+	if _, ok := allowed[value]; !ok {
+		return utilBadPortsvcRequest(field + " is invalid")
+	}
+	return nil
+}
+
+func utilNormalizeHTTPURL(value string) (string, error) {
+	if value == "" {
+		return "", nil
+	}
+	parsed, err := url.Parse(value)
+	if parsed.Scheme != "http" && parsed.Scheme != "https" {
+		return "", utilBadPortsvcRequest("URL scheme must be http or https")
+	}
+	if err != nil || parsed.Host == "" {
+		return "", utilBadPortsvcRequest("URL must be a valid absolute HTTP URL")
+	}
+	parsed.Host = strings.ToLower(parsed.Host)
+	return parsed.String(), nil
+}
+
 func utilNormalizeHost(payload HostPayload) (*Host, error) {
 	host := &Host{
 		Name:   strings.TrimSpace(payload.Name),
@@ -232,6 +284,12 @@ func utilNormalizeHost(payload HostPayload) (*Host, error) {
 	}
 	if host.Status != defaultHostStatus && host.Status != hostStatusStopped {
 		return nil, utilBadPortsvcRequest("host status must be active or stopped")
+	}
+	if host.IP != "" {
+		address, err := netip.ParseAddr(host.IP)
+		if err != nil || address.Zone() != "" {
+			return nil, utilBadPortsvcRequest("host IP must be a valid IP address")
+		}
 	}
 	return host, nil
 }
@@ -273,6 +331,29 @@ func utilNormalizeDependencyAsset(payload DependencyAssetPayload) (*DependencyAs
 	if asset.Status == "" {
 		asset.Status = defaultAssetStatus
 	}
+	if err := utilValidateEnum("asset kind", asset.AssetKind); err != nil {
+		return nil, err
+	}
+	if err := utilValidateEnum("asset type", asset.AssetType); err != nil {
+		return nil, err
+	}
+	if err := utilValidateEnum("asset provider", asset.Provider); err != nil {
+		return nil, err
+	}
+	if err := utilValidateEnum("asset visibility", asset.Visibility); err != nil {
+		return nil, err
+	}
+	if err := utilValidateEnum("asset controllability", asset.Controllability); err != nil {
+		return nil, err
+	}
+	if err := utilValidateEnum("asset status", asset.Status); err != nil {
+		return nil, err
+	}
+	normalizedURL, err := utilNormalizeHTTPURL(asset.URL)
+	if err != nil {
+		return nil, err
+	}
+	asset.URL = normalizedURL
 	return asset, nil
 }
 
@@ -312,6 +393,15 @@ func utilNormalizePortGroup(ctx context.Context, store *repository.Store, curren
 	if group.Status == "" {
 		group.Status = defaultPortGroupStatus
 	}
+	if err := utilValidateEnum("port group status", group.Status); err != nil {
+		return nil, err
+	}
+	if group.ServiceIP != "" {
+		address, err := netip.ParseAddr(group.ServiceIP)
+		if err != nil || address.Zone() != "" {
+			return nil, utilBadPortsvcRequest("service IP must be a valid IP address")
+		}
+	}
 	if err := utilValidatePortGroup(ctx, store, utilCurrentPortGroupID(current), group); err != nil {
 		return nil, err
 	}
@@ -334,6 +424,12 @@ func utilNormalizeServiceGroup(payload ServiceGroupPayload) (*ServiceGroup, erro
 	}
 	if group.Status == "" {
 		group.Status = defaultServiceGroupStatus
+	}
+	if err := utilValidateEnum("service group kind", group.Kind); err != nil {
+		return nil, err
+	}
+	if err := utilValidateEnum("service group status", group.Status); err != nil {
+		return nil, err
 	}
 	return group, nil
 }
@@ -410,6 +506,18 @@ func utilNormalizePortSlot(group PortGroup, payload PortSlotPayload) (*PortSlot,
 	if slot.Status == "" {
 		slot.Status = defaultSlotStatus
 	}
+	slot.Kind = strings.ToLower(slot.Kind)
+	slot.Protocol = strings.ToLower(slot.Protocol)
+	slot.Status = strings.ToLower(slot.Status)
+	if err := utilValidateEnum("slot kind", slot.Kind); err != nil {
+		return nil, err
+	}
+	if err := utilValidateEnum("slot protocol", slot.Protocol); err != nil {
+		return nil, err
+	}
+	if err := utilValidateEnum("slot status", slot.Status); err != nil {
+		return nil, err
+	}
 	return slot, nil
 }
 
@@ -465,6 +573,10 @@ func utilNormalizeAssetLinks(ctx context.Context, store *repository.Store, group
 		if relationType == "" {
 			relationType = defaultRelationType
 		}
+		relationType = strings.ToLower(relationType)
+		if err := utilValidateEnum("asset relation type", relationType); err != nil {
+			return nil, err
+		}
 		key := portSlotID + "\x00" + assetID + "\x00" + relationType
 		if _, exists := seen[key]; exists {
 			return nil, utilBadPortsvcRequest("asset links must be unique inside a port group")
@@ -506,6 +618,10 @@ func utilNormalizeRepositoryLinks(ctx context.Context, store *repository.Store, 
 		relationType := strings.TrimSpace(payload.RelationType)
 		if relationType == "" {
 			relationType = "source"
+		}
+		relationType = strings.ToLower(relationType)
+		if err := utilValidateEnum("repository relation type", relationType); err != nil {
+			return nil, err
 		}
 		key := portSlotID + "\x00" + repositoryID + "\x00" + relationType
 		if _, exists := seen[key]; exists {

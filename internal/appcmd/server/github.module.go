@@ -65,6 +65,9 @@ func (m *GithubModule) startReconciler(parent context.Context, cfg config.Server
 	ctx, cancel := context.WithCancel(parent)
 	m.cancel = cancel
 	m.wg.Go(func() {
+		if err := m.value.Reconcile(ctx); err != nil {
+			slog.Error("github reconciliation failed", "error", err)
+		}
 		ticker := time.NewTicker(cfg.ReconcileInterval)
 		defer ticker.Stop()
 		for {

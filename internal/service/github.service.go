@@ -263,6 +263,9 @@ func (s *GithubService) processSuspendedInstallation(ctx context.Context, instal
 func (s *GithubService) refreshInstallation(ctx context.Context, externalID int64) (*GithubInstallation, error) {
 	remote, err := s.api.Installation(ctx, externalID)
 	if err != nil {
+		if markErr := s.markInstallationSyncError(ctx, externalID, err); markErr != nil {
+			return nil, errors.Join(err, markErr)
+		}
 		return nil, err
 	}
 	permissions, err := json.Marshal(remote.Permissions)
@@ -284,14 +287,34 @@ func (s *GithubService) refreshInstallation(ctx context.Context, externalID int6
 	})
 }
 
+func (s *GithubService) markInstallationSyncError(ctx context.Context, externalID int64, syncErr error) error {
+	installation, err := s.store.FetchGithubInstallationByExternalID(ctx, externalID)
+	if err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			return nil
+		}
+		return fmt.Errorf("load github installation for sync error: %w", err)
+	}
+	if _, err = s.store.UpdateGithubInstallationSync(ctx, installation.ID, s.now().UTC(), syncErr.Error()); err != nil {
+		return fmt.Errorf("record github installation sync error: %w", err)
+	}
+	return nil
+}
+
 func (s *GithubService) syncInstallation(ctx context.Context, installation GithubInstallation) error {
 	if installation.Status != "active" {
-		return fmt.Errorf("github installation is %s", installation.Status)
+		err := fmt.Errorf("github installation is %s", installation.Status)
+		if _, syncErr := s.store.UpdateGithubInstallationSync(ctx, installation.ID, s.now().UTC(), err.Error()); syncErr != nil {
+			return errors.Join(err, syncErr)
+		}
+		return err
 	}
 	remoteRepositories, err := s.api.Repositories(ctx, installation.GithubInstallationID)
 	now := s.now().UTC()
 	if err != nil {
-		_, _ = s.store.UpdateGithubInstallationSync(ctx, installation.ID, now, err.Error())
+		if _, syncErr := s.store.UpdateGithubInstallationSync(ctx, installation.ID, now, err.Error()); syncErr != nil {
+			return errors.Join(err, syncErr)
+		}
 		return err
 	}
 	repositories := make([]repository.GithubRepositoryRecord, 0, len(remoteRepositories))
@@ -313,7 +336,9 @@ func (s *GithubService) syncInstallation(ctx context.Context, installation Githu
 		})
 	}
 	if replaceErr := s.store.ReplaceGithubRepositories(ctx, installation.ID, repositories, now); replaceErr != nil {
-		_, _ = s.store.UpdateGithubInstallationSync(ctx, installation.ID, now, replaceErr.Error())
+		if _, syncErr := s.store.UpdateGithubInstallationSync(ctx, installation.ID, now, replaceErr.Error()); syncErr != nil {
+			return errors.Join(replaceErr, syncErr)
+		}
 		return replaceErr
 	}
 	_, err = s.store.UpdateGithubInstallationSync(ctx, installation.ID, now, "")

@@ -18,15 +18,6 @@ export type HostForm = Schema["HostCreateDTO"];
 export type ServiceGroupForm = Schema["ServiceGroupCreateDTO"];
 export type PortsvcQuery = NonNullable<operations["console-list-port-groups"]["parameters"]["query"]>;
 
-export type PortsvcSnapshot = {
-  meta: Meta;
-  hosts: HostItem[];
-  portGroups: PortGroupItem[];
-  dependencyAssets: DependencyAssetItem[];
-  repositories: GitHubRepositoryItem[];
-  serviceGroups: ServiceGroupItem[];
-};
-
 export type AppStats = {
   groups: number;
   hosts: number;

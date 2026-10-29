@@ -114,6 +114,41 @@ func TestPortGroupRepositoryLinksLoadRepositoryAndPreserveSlotID(t *testing.T) {
 	require.Equal(t, "acme/api", children[0].RepositoryLinks[0].Repository.FullName)
 }
 
+func TestPortGroupAssetLinksAreUniqueInsideGroup(t *testing.T) {
+	ctx := t.Context()
+	db := newPortsvcTestDB(t, ctx)
+	store := NewStore(db)
+	now := time.Now().UTC()
+
+	group, err := store.CreatePortsvcPortGroup(ctx, &PortsvcPortGroupRecord{
+		PortPrefix: 1000, RuntimeMode: "dind", Status: "available", CreatedAt: now, UpdatedAt: now,
+	})
+	require.NoError(t, err)
+	slot, err := store.CreatePortsvcPortSlot(ctx, &PortsvcPortSlotRecord{
+		PortGroupID: group.ID, Port: 10000, Name: "api", Kind: "app", Protocol: "http",
+		Status: "planned", CreatedAt: now, UpdatedAt: now,
+	})
+	require.NoError(t, err)
+	asset, err := store.CreatePortsvcDependencyAsset(ctx, &PortsvcDependencyAssetRecord{
+		Name: "redis", AssetKind: "component", AssetType: "middleware", Provider: "manual",
+		Visibility: "unknown", Controllability: "unknown", Status: "active", CreatedAt: now, UpdatedAt: now,
+	})
+	require.NoError(t, err)
+	link := PortsvcPortGroupAssetLinkRecord{
+		PortGroupID: group.ID, PortSlotID: slot.ID, AssetID: asset.ID,
+		RelationType: "runtime", Required: true, CreatedAt: now, UpdatedAt: now,
+	}
+	require.NoError(t, store.AddPortsvcPortGroupAssetLinks(ctx, []PortsvcPortGroupAssetLinkRecord{link}))
+	require.Error(t, store.AddPortsvcPortGroupAssetLinks(ctx, []PortsvcPortGroupAssetLinkRecord{link}))
+
+	groupLink := PortsvcPortGroupAssetLinkRecord{
+		PortGroupID: group.ID, AssetID: asset.ID,
+		RelationType: "runtime", Required: true, CreatedAt: now, UpdatedAt: now,
+	}
+	require.NoError(t, store.AddPortsvcPortGroupAssetLinks(ctx, []PortsvcPortGroupAssetLinkRecord{groupLink}))
+	require.Error(t, store.AddPortsvcPortGroupAssetLinks(ctx, []PortsvcPortGroupAssetLinkRecord{groupLink}))
+}
+
 func newPortsvcTestDB(t *testing.T, ctx context.Context) *bun.DB {
 	t.Helper()
 	sqldb, err := sql.Open(sqliteshim.ShimName, ":memory:")

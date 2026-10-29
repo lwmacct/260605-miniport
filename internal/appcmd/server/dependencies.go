@@ -3,12 +3,15 @@ package server
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/lwmacct/260630-go-hsr-shared/pkg/database"
 	"github.com/lwmacct/260630-go-hsr-shared/pkg/module"
 	"github.com/lwmacct/260630-go-hsr-shared/pkg/requestctx"
 
 	"github.com/lwmacct/260605-miniport/internal/config"
+	"github.com/lwmacct/260605-miniport/internal/infra/dbschema"
+	"github.com/lwmacct/260605-miniport/internal/repository"
 )
 
 func newDependencies(ctx context.Context, cfg *config.Config) (*dependencies, error) {
@@ -25,6 +28,18 @@ func newDependencies(ctx context.Context, cfg *config.Config) (*dependencies, er
 	db, err := database.Open(ctx, databaseConfig(cfg.Server.Database))
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
+	}
+
+	schemaModels := slices.Concat(repository.GithubSchema(), repository.PortsvcSchema())
+	schemaStatements := slices.Concat(repository.GithubIndexesSchema(), repository.PortsvcIndexesSchema())
+	schemaFingerprint, err := dbschema.Fingerprint(ctx, schemaModels, schemaStatements)
+	if err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("compute database schema fingerprint: %w", err)
+	}
+	if err := dbschema.EnsureCurrent(ctx, db, schemaFingerprint, schemaModels); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("validate database schema: %w", err)
 	}
 
 	modules, err := module.Build(ctx, db,

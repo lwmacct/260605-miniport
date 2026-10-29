@@ -10,16 +10,10 @@ import (
 
 func (s *Store) UpsertGithubInstallation(ctx context.Context, item GithubInstallationRecord) (*GithubInstallationRecord, error) {
 	row := new(GithubInstallationsModel)
-	err := s.db.NewSelect().Model(row).Where("github_installation_id = ?", item.GithubInstallationID).Scan(ctx)
-	if err != nil && !errors.Is(WrapNotFound(err), ErrNotFound) {
-		return nil, err
-	}
-	if err != nil {
-		row.ID = utilNewUUID7()
-		row.CreatedAt = item.CreatedAt
-		if row.CreatedAt.IsZero() {
-			row.CreatedAt = item.UpdatedAt
-		}
+	row.ID = utilNewUUID7()
+	row.CreatedAt = item.CreatedAt
+	if row.CreatedAt.IsZero() {
+		row.CreatedAt = item.UpdatedAt
 	}
 	row.GithubInstallationID = item.GithubInstallationID
 	row.AccountID = item.AccountID
@@ -31,14 +25,23 @@ func (s *Store) UpsertGithubInstallation(ctx context.Context, item GithubInstall
 	row.Status = item.Status
 	row.SuspendedAt = item.SuspendedAt
 	row.UpdatedAt = item.UpdatedAt
+
+	_, err := s.db.NewInsert().Model(row).
+		On("CONFLICT (github_installation_id) DO UPDATE").
+		Set("account_id = EXCLUDED.account_id").
+		Set("account_login = EXCLUDED.account_login").
+		Set("account_type = EXCLUDED.account_type").
+		Set("avatar_url = EXCLUDED.avatar_url").
+		Set("repository_selection = EXCLUDED.repository_selection").
+		Set("permissions = EXCLUDED.permissions").
+		Set("status = EXCLUDED.status").
+		Set("suspended_at = EXCLUDED.suspended_at").
+		Set("updated_at = EXCLUDED.updated_at").
+		Exec(ctx)
 	if err != nil {
-		if _, insertErr := s.db.NewInsert().Model(row).Exec(ctx); insertErr != nil {
-			return nil, insertErr
-		}
-	} else if _, updateErr := s.db.NewUpdate().Model(row).WherePK().Exec(ctx); updateErr != nil {
-		return nil, updateErr
+		return nil, err
 	}
-	return utilGithubInstallationRecord(row), nil
+	return s.FetchGithubInstallationByExternalID(ctx, item.GithubInstallationID)
 }
 
 func (s *Store) FetchGithubInstallationByID(ctx context.Context, id string) (*GithubInstallationRecord, error) {

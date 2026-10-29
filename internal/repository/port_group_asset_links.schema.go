@@ -41,5 +41,7 @@ func PortGroupAssetLinksIndexesSchema() []string {
 		`CREATE INDEX IF NOT EXISTS idx_port_group_asset_links_slot ON port_group_asset_links(port_slot_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_port_group_asset_links_asset ON port_group_asset_links(asset_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_port_group_asset_links_relation ON port_group_asset_links(relation_type)`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS idx_port_group_asset_links_unique_slot ON port_group_asset_links(port_group_id, port_slot_id, asset_id, relation_type) WHERE port_slot_id IS NOT NULL`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS idx_port_group_asset_links_unique_group ON port_group_asset_links(port_group_id, asset_id, relation_type) WHERE port_slot_id IS NULL`,
 	}
 }

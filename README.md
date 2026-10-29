@@ -26,7 +26,7 @@ Miniport 是一个端口服务资产管理应用，用来管理宿主机、固�
 
 ## 数据模型
 
-所有表统一使用 UUIDv7 字符串作为 `id` 主键；GitHub 的 `state_hash` 和 `delivery_id` 仅作为业务幂等键。模型变更不提供历史数据库迁移，必须使用当前 schema 初始化空库。
+所有表统一使用 UUIDv7 字符串作为 `id` 主键; GitHub 的 `state_hash` 和 `delivery_id` 仅作为业务幂等键. 模型变更不提供历史数据库迁移, 服务启动时会校验 `schema_metadata` 中的当前 schema fingerprint, 不匹配或非空但缺少 metadata 的库会被拒绝.
 
 - 宿主机：承载端口组的物理机、云主机或小规格设备，例如 `4h4g`。
 - 端口组：系统全局分配的 10 个连续端口，例如 `11120-11129`，通常对应一个项目和一个 DIND/直跑运行单元。

@@ -7,7 +7,6 @@ import type {
   PortGroupForm,
   PortGroupItem,
   PortsvcQuery,
-  PortsvcSnapshot,
   ServiceGroupForm,
   ServiceGroupItem,
 } from "../model/portsvcTypes";
@@ -15,24 +14,33 @@ import type {
 type Schema = components["schemas"];
 type APIPath = keyof paths;
 
-export async function loadPortsvc(query: PortsvcQuery): Promise<PortsvcSnapshot> {
-  const serviceGroupFilters = { q: query.q, status: query.status };
-  const [meta, hosts, portGroups, dependencyAssets, serviceGroups, repositories] = await Promise.all([
-    apiData(apiClient.GET("/meta")),
-    apiData(apiClient.GET("/console/hosts", { params: { query: {} } })),
-    apiData(apiClient.GET("/console/port-groups", { params: { query } })),
-    apiData(apiClient.GET("/console/dependency-assets", { params: { query: {} } })),
-    apiData(apiClient.GET("/console/service-groups", { params: { query: serviceGroupFilters } })),
-    apiData(apiClient.GET("/console/github/repositories", { params: { query: {} } })),
-  ]);
-  return {
-    meta,
-    hosts: hosts.items,
-    dependencyAssets: dependencyAssets.items,
-    repositories: repositories.items,
-    portGroups: portGroups.items,
-    serviceGroups: serviceGroups.items,
-  };
+export async function loadMeta() {
+  return apiData(apiClient.GET("/meta"));
+}
+
+export async function loadHosts() {
+  const body = await apiData(apiClient.GET("/console/hosts", { params: { query: {} } }));
+  return body.items;
+}
+
+export async function loadPortGroups(query: PortsvcQuery) {
+  const body = await apiData(apiClient.GET("/console/port-groups", { params: { query } }));
+  return body.items;
+}
+
+export async function loadDependencyAssets() {
+  const body = await apiData(apiClient.GET("/console/dependency-assets", { params: { query: {} } }));
+  return body.items;
+}
+
+export async function loadServiceGroups() {
+  const body = await apiData(apiClient.GET("/console/service-groups", { params: { query: {} } }));
+  return body.items;
+}
+
+export async function loadGitHubRepositories() {
+  const body = await apiData(apiClient.GET("/console/github/repositories", { params: { query: {} } }));
+  return body.items;
 }
 
 export function savePortGroup(group: PortGroupForm, editingGroup?: PortGroupItem | null) {

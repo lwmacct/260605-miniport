@@ -100,12 +100,35 @@
         "additionalProperties": false,
         "properties": {
           "assetKind": {
+            "enum": [
+              "repository",
+              "service",
+              "component",
+              "document",
+              "other"
+            ],
             "type": "string"
           },
           "assetType": {
+            "enum": [
+              "owned",
+              "opensource",
+              "closed_source",
+              "saas",
+              "third_party",
+              "internal_blackbox",
+              "middleware"
+            ],
             "type": "string"
           },
           "controllability": {
+            "enum": [
+              "unknown",
+              "full",
+              "partial",
+              "vendor",
+              "none"
+            ],
             "type": "string"
           },
           "description": {
@@ -128,6 +151,15 @@
             "type": "string"
           },
           "provider": {
+            "enum": [
+              "manual",
+              "github",
+              "gitlab",
+              "gitea",
+              "vendor",
+              "internal",
+              "other"
+            ],
             "type": "string"
           },
           "status": {
@@ -138,9 +170,16 @@
             "type": "string"
           },
           "url": {
+            "format": "uri",
             "type": "string"
           },
           "visibility": {
+            "enum": [
+              "unknown",
+              "private",
+              "public",
+              "internal"
+            ],
             "type": "string"
           }
         },
@@ -153,12 +192,35 @@
         "additionalProperties": false,
         "properties": {
           "assetKind": {
+            "enum": [
+              "repository",
+              "service",
+              "component",
+              "document",
+              "other"
+            ],
             "type": "string"
           },
           "assetType": {
+            "enum": [
+              "owned",
+              "opensource",
+              "closed_source",
+              "saas",
+              "third_party",
+              "internal_blackbox",
+              "middleware"
+            ],
             "type": "string"
           },
           "controllability": {
+            "enum": [
+              "unknown",
+              "full",
+              "partial",
+              "vendor",
+              "none"
+            ],
             "type": "string"
           },
           "createdAt": {
@@ -191,6 +253,15 @@
             "type": "string"
           },
           "provider": {
+            "enum": [
+              "manual",
+              "github",
+              "gitlab",
+              "gitea",
+              "vendor",
+              "internal",
+              "other"
+            ],
             "type": "string"
           },
           "status": {
@@ -208,6 +279,12 @@
             "type": "string"
           },
           "visibility": {
+            "enum": [
+              "unknown",
+              "private",
+              "public",
+              "internal"
+            ],
             "type": "string"
           }
         },
@@ -284,12 +361,35 @@
         "additionalProperties": false,
         "properties": {
           "assetKind": {
+            "enum": [
+              "repository",
+              "service",
+              "component",
+              "document",
+              "other"
+            ],
             "type": "string"
           },
           "assetType": {
+            "enum": [
+              "owned",
+              "opensource",
+              "closed_source",
+              "saas",
+              "third_party",
+              "internal_blackbox",
+              "middleware"
+            ],
             "type": "string"
           },
           "controllability": {
+            "enum": [
+              "unknown",
+              "full",
+              "partial",
+              "vendor",
+              "none"
+            ],
             "type": "string"
           },
           "description": {
@@ -316,6 +416,15 @@
             "type": "string"
           },
           "provider": {
+            "enum": [
+              "manual",
+              "github",
+              "gitlab",
+              "gitea",
+              "vendor",
+              "internal",
+              "other"
+            ],
             "type": "string"
           },
           "status": {
@@ -326,9 +435,16 @@
             "type": "string"
           },
           "url": {
+            "format": "uri",
             "type": "string"
           },
           "visibility": {
+            "enum": [
+              "unknown",
+              "private",
+              "public",
+              "internal"
+            ],
             "type": "string"
           }
         },
@@ -1009,6 +1125,16 @@
             "type": "string"
           },
           "relationType": {
+            "enum": [
+              "source",
+              "runtime",
+              "build",
+              "deploy",
+              "infra",
+              "api",
+              "docs",
+              "observability"
+            ],
             "type": "string"
           },
           "required": {
@@ -1048,6 +1174,16 @@
             "type": "string"
           },
           "relationType": {
+            "enum": [
+              "source",
+              "runtime",
+              "build",
+              "deploy",
+              "infra",
+              "api",
+              "docs",
+              "observability"
+            ],
             "type": "string"
           },
           "required": {
@@ -1158,6 +1294,13 @@
             "type": "array"
           },
           "status": {
+            "enum": [
+              "available",
+              "planned",
+              "running",
+              "reserved",
+              "stopped"
+            ],
             "type": "string"
           },
           "tags": {
@@ -1227,6 +1370,13 @@
             "type": "array"
           },
           "status": {
+            "enum": [
+              "available",
+              "planned",
+              "running",
+              "reserved",
+              "stopped"
+            ],
             "type": "string"
           },
           "tags": {
@@ -1301,6 +1451,16 @@
             "type": "string"
           },
           "relationType": {
+            "enum": [
+              "source",
+              "runtime",
+              "build",
+              "deploy",
+              "infra",
+              "api",
+              "docs",
+              "observability"
+            ],
             "type": "string"
           },
           "repository": {
@@ -1343,6 +1503,16 @@
             "type": "string"
           },
           "relationType": {
+            "enum": [
+              "source",
+              "runtime",
+              "build",
+              "deploy",
+              "infra",
+              "api",
+              "docs",
+              "observability"
+            ],
             "type": "string"
           },
           "repositoryId": {
@@ -1436,6 +1606,13 @@
             "type": "array"
           },
           "status": {
+            "enum": [
+              "available",
+              "planned",
+              "running",
+              "reserved",
+              "stopped"
+            ],
             "type": "string"
           },
           "tags": {
@@ -1474,6 +1651,13 @@
             "type": "string"
           },
           "kind": {
+            "enum": [
+              "app",
+              "db",
+              "cache",
+              "mq",
+              "middleware"
+            ],
             "type": "string"
           },
           "name": {
@@ -1491,9 +1675,24 @@
             "type": "string"
           },
           "protocol": {
+            "enum": [
+              "tcp",
+              "udp",
+              "http",
+              "https",
+              "grpc",
+              "redis",
+              "mysql",
+              "postgres"
+            ],
             "type": "string"
           },
           "status": {
+            "enum": [
+              "planned",
+              "running",
+              "stopped"
+            ],
             "type": "string"
           },
           "updatedAt": {
@@ -1526,6 +1725,13 @@
             "type": "string"
           },
           "kind": {
+            "enum": [
+              "app",
+              "db",
+              "cache",
+              "mq",
+              "middleware"
+            ],
             "type": "string"
           },
           "name": {
@@ -1539,9 +1745,24 @@
             "type": "integer"
           },
           "protocol": {
+            "enum": [
+              "tcp",
+              "udp",
+              "http",
+              "https",
+              "grpc",
+              "redis",
+              "mysql",
+              "postgres"
+            ],
             "type": "string"
           },
           "status": {
+            "enum": [
+              "planned",
+              "running",
+              "stopped"
+            ],
             "type": "string"
           }
         },
@@ -1603,6 +1824,12 @@
             "type": "string"
           },
           "kind": {
+            "enum": [
+              "service",
+              "cluster",
+              "stack",
+              "other"
+            ],
             "type": "string"
           },
           "name": {
@@ -1619,6 +1846,11 @@
             "type": "array"
           },
           "status": {
+            "enum": [
+              "active",
+              "planned",
+              "stopped"
+            ],
             "type": "string"
           }
         },
@@ -1641,6 +1873,12 @@
             "type": "string"
           },
           "kind": {
+            "enum": [
+              "service",
+              "cluster",
+              "stack",
+              "other"
+            ],
             "type": "string"
           },
           "name": {
@@ -1656,6 +1894,11 @@
             "type": "array"
           },
           "status": {
+            "enum": [
+              "active",
+              "planned",
+              "stopped"
+            ],
             "type": "string"
           },
           "updatedAt": {
@@ -1795,6 +2038,12 @@
             "type": "string"
           },
           "kind": {
+            "enum": [
+              "service",
+              "cluster",
+              "stack",
+              "other"
+            ],
             "type": "string"
           },
           "name": {
@@ -1811,6 +2060,11 @@
             "type": "array"
           },
           "status": {
+            "enum": [
+              "active",
+              "planned",
+              "stopped"
+            ],
             "type": "string"
           }
         },
@@ -1889,6 +2143,13 @@
             "in": "query",
             "name": "assetKind",
             "schema": {
+              "enum": [
+                "repository",
+                "service",
+                "component",
+                "document",
+                "other"
+              ],
               "type": "string"
             }
           },
@@ -1897,6 +2158,15 @@
             "in": "query",
             "name": "assetType",
             "schema": {
+              "enum": [
+                "owned",
+                "opensource",
+                "closed_source",
+                "saas",
+                "third_party",
+                "internal_blackbox",
+                "middleware"
+              ],
               "type": "string"
             }
           },
@@ -1905,6 +2175,15 @@
             "in": "query",
             "name": "provider",
             "schema": {
+              "enum": [
+                "manual",
+                "github",
+                "gitlab",
+                "gitea",
+                "vendor",
+                "internal",
+                "other"
+              ],
               "type": "string"
             }
           },
@@ -1913,6 +2192,10 @@
             "in": "query",
             "name": "status",
             "schema": {
+              "enum": [
+                "active",
+                "disabled"
+              ],
               "type": "string"
             }
           }
@@ -2267,6 +2550,10 @@
             "in": "query",
             "name": "status",
             "schema": {
+              "enum": [
+                "active",
+                "stopped"
+              ],
               "type": "string"
             }
           }
@@ -2447,6 +2734,13 @@
             "in": "query",
             "name": "status",
             "schema": {
+              "enum": [
+                "available",
+                "planned",
+                "running",
+                "reserved",
+                "stopped"
+              ],
               "type": "string"
             }
           }
@@ -2588,6 +2882,13 @@
             "in": "query",
             "name": "status",
             "schema": {
+              "enum": [
+                "available",
+                "planned",
+                "running",
+                "reserved",
+                "stopped"
+              ],
               "type": "string"
             }
           }
@@ -2688,6 +2989,11 @@
             "in": "query",
             "name": "status",
             "schema": {
+              "enum": [
+                "active",
+                "planned",
+                "stopped"
+              ],
               "type": "string"
             }
           }

@@ -4,7 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ChangeEvent, ReactNode } from "react";
 import type { FormListFieldData, FormListOperation } from "antd/es/form";
-import { usePortsvcQuery } from "../model/portsvcQueries";
+import {
+  useDependencyAssetsQuery,
+  useGitHubRepositoriesQuery,
+  useHostsQuery,
+  useMetaQuery,
+  usePortGroupsQuery,
+  useServiceGroupsQuery,
+} from "../model/portsvcQueries";
 import {
   exportPortGroupsURL,
   removeDependencyAsset,
@@ -61,7 +68,9 @@ type PortsvcWorkspaceProps = {
 export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceProps) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<string>();
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [portGroupStatus, setPortGroupStatus] = useState<NonNullable<PortsvcQuery["status"]>>();
+  const [serviceGroupStatus, setServiceGroupStatus] = useState<NonNullable<ServiceGroupItem["status"]>>();
   const [sort, setSort] = useState<NonNullable<PortsvcQuery["sort"]>>("port");
   const [portSegment, setPortSegment] = useState<number>();
   const [saving, setSaving] = useState(false);
@@ -80,26 +89,40 @@ export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceP
   const [assetForm] = Form.useForm<Partial<DependencyAssetItem>>();
   const [serviceGroupForm] = Form.useForm<ServiceGroupForm>();
 
+  useEffect(() => {
+    const delay = search.trim() ? 300 : 0;
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), delay);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
   const query = useMemo<PortsvcQuery>(() => {
     if (view === "hosts" || view === "overview" || view === "portGroups" || view === "serviceGroups") {
       return { sort: "port" };
     }
 
     return {
-      q: search.trim(),
+      q: debouncedSearch,
       sort,
-      status,
+      status: portGroupStatus,
     };
-  }, [search, sort, status, view]);
+  }, [debouncedSearch, portGroupStatus, sort, view]);
 
-  const portsvcQuery = usePortsvcQuery(query);
-  const snapshot = portsvcQuery.data;
-  const groups: PortGroupItem[] = snapshot?.portGroups ?? [];
-  const hosts: HostItem[] = snapshot?.hosts ?? [];
-  const dependencyAssets: DependencyAssetItem[] = snapshot?.dependencyAssets ?? [];
-  const repositories: GitHubRepositoryItem[] = snapshot?.repositories ?? [];
-  const serviceGroups: ServiceGroupItem[] = snapshot?.serviceGroups ?? [];
-  const meta = snapshot?.meta;
+  const metaQuery = useMetaQuery();
+  const hostsQuery = useHostsQuery();
+  const portGroupsQuery = usePortGroupsQuery(query);
+  const dependencyAssetsQuery = useDependencyAssetsQuery();
+  const serviceGroupsQuery = useServiceGroupsQuery();
+  const repositoriesQuery = useGitHubRepositoriesQuery();
+  const queries = [metaQuery, hostsQuery, portGroupsQuery, dependencyAssetsQuery, serviceGroupsQuery, repositoriesQuery];
+  const dataLoading = queries.some((item) => item.isPending);
+  const dataError = queries.find((item) => item.isError)?.error;
+  const dataFetching = queries.some((item) => item.isFetching);
+  const groups: PortGroupItem[] = portGroupsQuery.data ?? [];
+  const hosts: HostItem[] = hostsQuery.data ?? [];
+  const dependencyAssets: DependencyAssetItem[] = dependencyAssetsQuery.data ?? [];
+  const repositories: GitHubRepositoryItem[] = repositoriesQuery.data ?? [];
+  const serviceGroups: ServiceGroupItem[] = serviceGroupsQuery.data ?? [];
+  const meta = metaQuery.data;
   const stats = useMemo(
     () => buildStats(groups, hosts, dependencyAssets, repositories, serviceGroups),
     [dependencyAssets, groups, hosts, repositories, serviceGroups],
@@ -116,9 +139,9 @@ export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceP
     if (view !== "serviceGroups") {
       return serviceGroups;
     }
-    const keyword = search.trim().toLowerCase();
+    const keyword = debouncedSearch.toLowerCase();
     return serviceGroups.filter((group) => {
-      if (status && group.status !== status) {
+      if (serviceGroupStatus && group.status !== serviceGroupStatus) {
         return false;
       }
       if (!keyword) {
@@ -127,7 +150,7 @@ export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceP
       return [group.name, group.kind, group.description, group.notes]
         .some((value) => value.toLowerCase().includes(keyword));
     });
-  }, [search, serviceGroups, status, view]);
+  }, [debouncedSearch, serviceGroupStatus, serviceGroups, view]);
 
   useEffect(() => {
     setSelectedGroup(null);
@@ -135,7 +158,7 @@ export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceP
   }, [query]);
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: ["portsvc", "snapshot"] });
+    await queryClient.invalidateQueries({ queryKey: ["portsvc"] });
   }
 
   function openCreateGroup() {
@@ -177,10 +200,17 @@ export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceP
   }
 
   async function handleDeleteGroup(group: PortGroupItem) {
-    await removePortGroup(group);
-    message.success("端口组已删除");
-    setSelectedGroup(null);
-    await refresh();
+    setSaving(true);
+    try {
+      await removePortGroup(group);
+      message.success("端口组已删除");
+      setSelectedGroup(null);
+      await refresh();
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : "删除失败");
+    } finally {
+      setSaving(false);
+    }
   }
 
   function openCreateHost() {
@@ -211,10 +241,17 @@ export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceP
   }
 
   async function handleDeleteHost(host: HostItem) {
-    await removeHost(host);
-    message.success("宿主机已删除");
-    setHostModalOpen(false);
-    await refresh();
+    setSaving(true);
+    try {
+      await removeHost(host);
+      message.success("宿主机已删除");
+      setHostModalOpen(false);
+      await refresh();
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : "删除失败");
+    } finally {
+      setSaving(false);
+    }
   }
 
   function openCreateAsset() {
@@ -252,10 +289,17 @@ export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceP
   }
 
   async function handleDeleteAsset(asset: DependencyAssetItem) {
-    await removeDependencyAsset(asset);
-    message.success("依赖资产已删除");
-    setAssetModalOpen(false);
-    await refresh();
+    setSaving(true);
+    try {
+      await removeDependencyAsset(asset);
+      message.success("依赖资产已删除");
+      setAssetModalOpen(false);
+      await refresh();
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : "删除失败");
+    } finally {
+      setSaving(false);
+    }
   }
 
   function openCreateServiceGroup() {
@@ -293,11 +337,18 @@ export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceP
   }
 
   async function handleDeleteServiceGroup(group: ServiceGroupItem) {
-    await removeServiceGroup(group);
-    message.success("服务组已删除");
-    setSelectedServiceGroup(null);
-    setServiceGroupModalOpen(false);
-    await refresh();
+    setSaving(true);
+    try {
+      await removeServiceGroup(group);
+      message.success("服务组已删除");
+      setSelectedServiceGroup(null);
+      setServiceGroupModalOpen(false);
+      await refresh();
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : "删除失败");
+    } finally {
+      setSaving(false);
+    }
   }
 
   const exportURL = exportPortGroupsURL(query);
@@ -310,14 +361,14 @@ export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceP
   ];
 
   let content: ReactNode;
-  if (portsvcQuery.isPending) {
+  if (dataLoading) {
     content = (
       <div className="loading-state">
         <Spin />
       </div>
     );
-  } else if (portsvcQuery.isError) {
-    content = <Alert showIcon type="error" message="加载数据失败" description={portsvcQuery.error.message} />;
+  } else if (dataError) {
+    content = <Alert showIcon type="error" message="加载数据失败" description={dataError.message} />;
   } else {
     switch (view) {
       case "hosts":
@@ -403,9 +454,9 @@ export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceP
                   allowClear
                   placeholder="状态"
                   style={{ width: 140 }}
-                  value={status}
+                  value={view === "serviceGroups" ? serviceGroupStatus : portGroupStatus}
                   options={view === "serviceGroups" ? serviceGroupStatusOptions : statusOptions}
-                  onChange={setStatus}
+                  onChange={view === "serviceGroups" ? setServiceGroupStatus : setPortGroupStatus}
                 />
                 {view !== "serviceGroups" ? (
                   <Select style={{ width: 150 }} value={sort} options={sortOptions} onChange={setSort} />
@@ -425,7 +476,7 @@ export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceP
                 ) : null}
               </>
             ) : null}
-            <Button icon={<ReloadOutlined />} onClick={() => void refresh()} loading={portsvcQuery.isFetching}>
+            <Button icon={<ReloadOutlined />} onClick={() => void refresh()} loading={dataFetching}>
               刷新
             </Button>
             <Button icon={<DownloadOutlined />} href={exportURL} target="_blank">

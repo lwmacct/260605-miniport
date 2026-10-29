@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
+	"errors"
 	"testing"
 	"time"
 
@@ -83,6 +84,56 @@ func TestVerifyGithubWebhookSignature(t *testing.T) {
 	require.True(t, validateGithubWebhookSignature("secret", signature, body))
 	require.False(t, validateGithubWebhookSignature("wrong", signature, body))
 	require.False(t, validateGithubWebhookSignature("secret", "sha1=bad", body))
+}
+
+func TestRefreshInstallationFailureRecordsSyncError(t *testing.T) {
+	ctx := t.Context()
+	store := newGithubTestStore(t, ctx)
+	now := time.Date(2026, 7, 10, 8, 0, 0, 0, time.UTC)
+	installation, err := store.UpsertGithubInstallation(ctx, GithubInstallation{
+		GithubInstallationID: 42, AccountID: 7, AccountLogin: "acme", AccountType: "Organization",
+		RepositorySelection: "all", Permissions: `{"metadata":"read"}`, Status: "active",
+		CreatedAt: now, UpdatedAt: now,
+	})
+	require.NoError(t, err)
+	githubService := &GithubService{
+		store: store,
+		cfg:   GithubConfig{Enabled: true},
+		now:   func() time.Time { return now.Add(time.Minute) },
+		api:   fakeGithubAPI{err: errors.New("github unavailable")},
+	}
+
+	_, err = githubService.refreshInstallation(ctx, installation.GithubInstallationID)
+	require.EqualError(t, err, "github unavailable")
+
+	updated, err := store.FetchGithubInstallationByExternalID(ctx, installation.GithubInstallationID)
+	require.NoError(t, err)
+	require.True(t, updated.LastSyncedAt.Equal(now.Add(time.Minute)))
+	require.Equal(t, "github unavailable", updated.LastSyncError)
+}
+
+func TestUpsertGithubInstallationPreservesCreatedAt(t *testing.T) {
+	ctx := t.Context()
+	store := newGithubTestStore(t, ctx)
+	createdAt := time.Date(2026, 7, 10, 8, 0, 0, 0, time.UTC)
+	updatedAt := createdAt.Add(time.Hour)
+	item := GithubInstallation{
+		GithubInstallationID: 42, AccountID: 7, AccountLogin: "acme", AccountType: "Organization",
+		RepositorySelection: "all", Permissions: `{"metadata":"read"}`, Status: "active",
+		CreatedAt: createdAt, UpdatedAt: createdAt,
+	}
+
+	created, err := store.UpsertGithubInstallation(ctx, item)
+	require.NoError(t, err)
+	item.AccountLogin = "acme-updated"
+	item.UpdatedAt = updatedAt
+	updated, err := store.UpsertGithubInstallation(ctx, item)
+	require.NoError(t, err)
+
+	require.Equal(t, created.ID, updated.ID)
+	require.True(t, updated.CreatedAt.Equal(createdAt))
+	require.True(t, updated.UpdatedAt.Equal(updatedAt))
+	require.Equal(t, "acme-updated", updated.AccountLogin)
 }
 
 func newGithubTestStore(t *testing.T, ctx context.Context) *repository.Store {

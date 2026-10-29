@@ -50,20 +50,20 @@ type HostDeleteInputDTO struct{ Body BatchIDsDTO }
 
 type HostListInputDTO struct {
 	Query  string `query:"q"`
-	Status string `query:"status"`
+	Status string `query:"status" enum:"active,stopped"`
 }
 
 type DependencyAssetDTO struct {
 	ID              string `json:"id"`
 	Name            string `json:"name"`
-	AssetKind       string `json:"assetKind"`
-	AssetType       string `json:"assetType"`
-	Provider        string `json:"provider"`
+	AssetKind       string `json:"assetKind" enum:"repository,service,component,document,other"`
+	AssetType       string `json:"assetType" enum:"owned,opensource,closed_source,saas,third_party,internal_blackbox,middleware"`
+	Provider        string `json:"provider" enum:"manual,github,gitlab,gitea,vendor,internal,other"`
 	URL             string `json:"url"`
 	FullName        string `json:"fullName"`
 	ExternalID      string `json:"externalId"`
-	Visibility      string `json:"visibility"`
-	Controllability string `json:"controllability"`
+	Visibility      string `json:"visibility" enum:"unknown,private,public,internal"`
+	Controllability string `json:"controllability" enum:"unknown,full,partial,vendor,none"`
 	Status          string `json:"status" enum:"active,disabled"`
 	Description     string `json:"description"`
 	Metadata        string `json:"metadata"`
@@ -83,14 +83,14 @@ type DependencyAssetBatchDTO struct {
 
 type DependencyAssetCreateDTO struct {
 	Name            string `json:"name" minLength:"1"`
-	AssetKind       string `json:"assetKind,omitempty"`
-	AssetType       string `json:"assetType,omitempty"`
-	Provider        string `json:"provider,omitempty"`
-	URL             string `json:"url,omitempty"`
+	AssetKind       string `json:"assetKind,omitempty" enum:"repository,service,component,document,other"`
+	AssetType       string `json:"assetType,omitempty" enum:"owned,opensource,closed_source,saas,third_party,internal_blackbox,middleware"`
+	Provider        string `json:"provider,omitempty" enum:"manual,github,gitlab,gitea,vendor,internal,other"`
+	URL             string `json:"url,omitempty" format:"uri"`
 	FullName        string `json:"fullName,omitempty"`
 	ExternalID      string `json:"externalId,omitempty"`
-	Visibility      string `json:"visibility,omitempty"`
-	Controllability string `json:"controllability,omitempty"`
+	Visibility      string `json:"visibility,omitempty" enum:"unknown,private,public,internal"`
+	Controllability string `json:"controllability,omitempty" enum:"unknown,full,partial,vendor,none"`
 	Status          string `json:"status,omitempty" enum:"active,disabled"`
 	Description     string `json:"description,omitempty"`
 	Metadata        string `json:"metadata,omitempty"`
@@ -100,14 +100,14 @@ type DependencyAssetCreateDTO struct {
 type DependencyAssetUpdateDTO struct {
 	ID              string `json:"id" minLength:"1"`
 	Name            string `json:"name" minLength:"1"`
-	AssetKind       string `json:"assetKind"`
-	AssetType       string `json:"assetType"`
-	Provider        string `json:"provider"`
-	URL             string `json:"url"`
+	AssetKind       string `json:"assetKind" enum:"repository,service,component,document,other"`
+	AssetType       string `json:"assetType" enum:"owned,opensource,closed_source,saas,third_party,internal_blackbox,middleware"`
+	Provider        string `json:"provider" enum:"manual,github,gitlab,gitea,vendor,internal,other"`
+	URL             string `json:"url" format:"uri"`
 	FullName        string `json:"fullName"`
 	ExternalID      string `json:"externalId"`
-	Visibility      string `json:"visibility"`
-	Controllability string `json:"controllability"`
+	Visibility      string `json:"visibility" enum:"unknown,private,public,internal"`
+	Controllability string `json:"controllability" enum:"unknown,full,partial,vendor,none"`
 	Status          string `json:"status" enum:"active,disabled"`
 	Description     string `json:"description"`
 	Metadata        string `json:"metadata"`
@@ -128,10 +128,10 @@ type DependencyAssetDeleteInputDTO struct{ Body BatchIDsDTO }
 
 type DependencyAssetListInputDTO struct {
 	Query     string `query:"q"`
-	AssetKind string `query:"assetKind"`
-	AssetType string `query:"assetType"`
-	Provider  string `query:"provider"`
-	Status    string `query:"status"`
+	AssetKind string `query:"assetKind" enum:"repository,service,component,document,other"`
+	AssetType string `query:"assetType" enum:"owned,opensource,closed_source,saas,third_party,internal_blackbox,middleware"`
+	Provider  string `query:"provider" enum:"manual,github,gitlab,gitea,vendor,internal,other"`
+	Status    string `query:"status" enum:"active,disabled"`
 }
 
 type PortSlotDTO struct {
@@ -139,10 +139,10 @@ type PortSlotDTO struct {
 	PortGroupID   string `json:"portGroupId"`
 	Port          int    `json:"port" minimum:"1"`
 	Name          string `json:"name"`
-	Kind          string `json:"kind"`
-	Protocol      string `json:"protocol"`
+	Kind          string `json:"kind" enum:"app,db,cache,mq,middleware"`
+	Protocol      string `json:"protocol" enum:"tcp,udp,http,https,grpc,redis,mysql,postgres"`
 	ContainerName string `json:"containerName"`
-	Status        string `json:"status"`
+	Status        string `json:"status" enum:"planned,running,stopped"`
 	Notes         string `json:"notes"`
 	CreatedAt     string `json:"createdAt" format:"date-time"`
 	UpdatedAt     string `json:"updatedAt" format:"date-time"`
@@ -152,10 +152,10 @@ type PortSlotInputDTO struct {
 	ID            string `json:"id,omitempty"`
 	Port          int    `json:"port,omitempty"`
 	Name          string `json:"name,omitempty"`
-	Kind          string `json:"kind,omitempty"`
-	Protocol      string `json:"protocol,omitempty"`
+	Kind          string `json:"kind,omitempty" enum:"app,db,cache,mq,middleware"`
+	Protocol      string `json:"protocol,omitempty" enum:"tcp,udp,http,https,grpc,redis,mysql,postgres"`
 	ContainerName string `json:"containerName,omitempty"`
-	Status        string `json:"status,omitempty"`
+	Status        string `json:"status,omitempty" enum:"planned,running,stopped"`
 	Notes         string `json:"notes,omitempty"`
 }
 
@@ -165,7 +165,7 @@ type PortGroupAssetLinkDTO struct {
 	PortSlotID   string              `json:"portSlotId"`
 	AssetID      string              `json:"assetId"`
 	Asset        *DependencyAssetDTO `json:"asset,omitempty"`
-	RelationType string              `json:"relationType"`
+	RelationType string              `json:"relationType" enum:"source,runtime,build,deploy,infra,api,docs,observability"`
 	Required     bool                `json:"required"`
 	Notes        string              `json:"notes"`
 	CreatedAt    string              `json:"createdAt" format:"date-time"`
@@ -176,7 +176,7 @@ type PortGroupAssetLinkInputDTO struct {
 	ID           string `json:"id,omitempty"`
 	PortSlotID   string `json:"portSlotId,omitempty"`
 	AssetID      string `json:"assetId,omitempty"`
-	RelationType string `json:"relationType,omitempty"`
+	RelationType string `json:"relationType,omitempty" enum:"source,runtime,build,deploy,infra,api,docs,observability"`
 	Required     bool   `json:"required,omitempty"`
 	Notes        string `json:"notes,omitempty"`
 }
@@ -187,7 +187,7 @@ type PortGroupRepositoryLinkDTO struct {
 	PortSlotID   string               `json:"portSlotId"`
 	RepositoryID string               `json:"repositoryId"`
 	Repository   *GithubRepositoryDTO `json:"repository,omitempty"`
-	RelationType string               `json:"relationType"`
+	RelationType string               `json:"relationType" enum:"source,runtime,build,deploy,infra,api,docs,observability"`
 	Required     bool                 `json:"required"`
 	Notes        string               `json:"notes"`
 	CreatedAt    string               `json:"createdAt" format:"date-time"`
@@ -198,7 +198,7 @@ type PortGroupRepositoryLinkInputDTO struct {
 	ID           string `json:"id,omitempty"`
 	PortSlotID   string `json:"portSlotId,omitempty"`
 	RepositoryID string `json:"repositoryId,omitempty"`
-	RelationType string `json:"relationType,omitempty"`
+	RelationType string `json:"relationType,omitempty" enum:"source,runtime,build,deploy,infra,api,docs,observability"`
 	Required     bool   `json:"required,omitempty"`
 	Notes        string `json:"notes,omitempty"`
 }
@@ -213,7 +213,7 @@ type PortGroupDTO struct {
 	RuntimeMode      string                       `json:"runtimeMode" enum:"dind,host"`
 	RuntimeName      string                       `json:"runtimeName"`
 	ServiceIP        string                       `json:"serviceIp"`
-	Status           string                       `json:"status"`
+	Status           string                       `json:"status" enum:"available,planned,running,reserved,stopped"`
 	Tags             string                       `json:"tags"`
 	Notes            string                       `json:"notes"`
 	CreatedAt        string                       `json:"createdAt" format:"date-time"`
@@ -239,7 +239,7 @@ type PortGroupCreateDTO struct {
 	RuntimeMode      string                            `json:"runtimeMode,omitempty" enum:"dind,host"`
 	RuntimeName      string                            `json:"runtimeName,omitempty"`
 	ServiceIP        string                            `json:"serviceIp,omitempty"`
-	Status           string                            `json:"status,omitempty"`
+	Status           string                            `json:"status,omitempty" enum:"available,planned,running,reserved,stopped"`
 	Tags             string                            `json:"tags,omitempty"`
 	Notes            string                            `json:"notes,omitempty"`
 	Slots            []PortSlotInputDTO                `json:"slots,omitempty" nullable:"false"`
@@ -256,7 +256,7 @@ type PortGroupUpdateDTO struct {
 	RuntimeMode      string                            `json:"runtimeMode" enum:"dind,host"`
 	RuntimeName      string                            `json:"runtimeName"`
 	ServiceIP        string                            `json:"serviceIp"`
-	Status           string                            `json:"status"`
+	Status           string                            `json:"status" enum:"available,planned,running,reserved,stopped"`
 	Tags             string                            `json:"tags"`
 	Notes            string                            `json:"notes"`
 	Slots            []PortSlotInputDTO                `json:"slots" nullable:"false"`
@@ -275,7 +275,7 @@ type PortGroupUpdateBatchDTO struct {
 type PortGroupListInputDTO struct {
 	Query  string `query:"q"`
 	Sort   string `query:"sort" enum:"port,environment,status,updated_desc"`
-	Status string `query:"status"`
+	Status string `query:"status" enum:"available,planned,running,reserved,stopped"`
 }
 
 type PortGroupCreateInputDTO struct{ Body PortGroupCreateBatchDTO }
@@ -303,8 +303,8 @@ type ServiceGroupPortGroupInputDTO struct {
 type ServiceGroupDTO struct {
 	ID          string                     `json:"id"`
 	Name        string                     `json:"name"`
-	Kind        string                     `json:"kind"`
-	Status      string                     `json:"status"`
+	Kind        string                     `json:"kind" enum:"service,cluster,stack,other"`
+	Status      string                     `json:"status" enum:"active,planned,stopped"`
 	Description string                     `json:"description"`
 	Notes       string                     `json:"notes"`
 	CreatedAt   string                     `json:"createdAt" format:"date-time"`
@@ -322,8 +322,8 @@ type ServiceGroupBatchDTO struct {
 
 type ServiceGroupCreateDTO struct {
 	Name        string                          `json:"name" minLength:"1"`
-	Kind        string                          `json:"kind,omitempty"`
-	Status      string                          `json:"status,omitempty"`
+	Kind        string                          `json:"kind,omitempty" enum:"service,cluster,stack,other"`
+	Status      string                          `json:"status,omitempty" enum:"active,planned,stopped"`
 	Description string                          `json:"description,omitempty"`
 	Notes       string                          `json:"notes,omitempty"`
 	PortGroups  []ServiceGroupPortGroupInputDTO `json:"portGroups,omitempty" nullable:"false"`
@@ -332,8 +332,8 @@ type ServiceGroupCreateDTO struct {
 type ServiceGroupUpdateDTO struct {
 	ID          string                          `json:"id" minLength:"1"`
 	Name        string                          `json:"name" minLength:"1"`
-	Kind        string                          `json:"kind"`
-	Status      string                          `json:"status"`
+	Kind        string                          `json:"kind" enum:"service,cluster,stack,other"`
+	Status      string                          `json:"status" enum:"active,planned,stopped"`
 	Description string                          `json:"description"`
 	Notes       string                          `json:"notes"`
 	PortGroups  []ServiceGroupPortGroupInputDTO `json:"portGroups" nullable:"false"`
@@ -349,7 +349,7 @@ type ServiceGroupUpdateBatchDTO struct {
 
 type ServiceGroupListInputDTO struct {
 	Query  string `query:"q"`
-	Status string `query:"status"`
+	Status string `query:"status" enum:"active,planned,stopped"`
 }
 
 type ServiceGroupCreateInputDTO struct{ Body ServiceGroupCreateBatchDTO }

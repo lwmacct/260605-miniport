@@ -60,7 +60,7 @@ export function GitHubSettingsRoute() {
     try {
       await syncGitHubInstallation(item.id);
       await queryClient.invalidateQueries({ queryKey: githubKeys.all });
-      await queryClient.invalidateQueries({ queryKey: ["portsvc", "snapshot"] });
+      await queryClient.invalidateQueries({ queryKey: ["portsvc"] });
       message.success(`${item.accountLogin} 同步完成`);
     } catch (error) {
       await queryClient.invalidateQueries({ queryKey: githubKeys.all });
@@ -93,7 +93,19 @@ export function GitHubSettingsRoute() {
       width: 110,
       render: (value) => <Tag color={value === "active" ? "green" : "red"}>{value}</Tag>,
     },
-    { title: "最近同步", dataIndex: "lastSyncedAt", width: 190, render: formatTime },
+    {
+      title: "最近同步",
+      dataIndex: "lastSyncedAt",
+      width: 210,
+      render: (value: string | undefined, item: GitHubInstallation) =>
+        item.lastSyncError ? (
+          <Tooltip title={item.lastSyncError}>
+            <Typography.Text type="danger">{formatTime(value)} · 失败</Typography.Text>
+          </Tooltip>
+        ) : (
+          formatTime(value)
+        ),
+    },
     {
       title: "操作",
       width: 110,

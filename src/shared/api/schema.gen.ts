@@ -295,25 +295,34 @@ export interface components {
             items: components["schemas"]["DependencyAssetCreateDTO"][];
         };
         DependencyAssetCreateDTO: {
-            assetKind?: string;
-            assetType?: string;
-            controllability?: string;
+            /** @enum {string} */
+            assetKind?: "repository" | "service" | "component" | "document" | "other";
+            /** @enum {string} */
+            assetType?: "owned" | "opensource" | "closed_source" | "saas" | "third_party" | "internal_blackbox" | "middleware";
+            /** @enum {string} */
+            controllability?: "unknown" | "full" | "partial" | "vendor" | "none";
             description?: string;
             externalId?: string;
             fullName?: string;
             metadata?: string;
             name: string;
             notes?: string;
-            provider?: string;
+            /** @enum {string} */
+            provider?: "manual" | "github" | "gitlab" | "gitea" | "vendor" | "internal" | "other";
             /** @enum {string} */
             status?: "active" | "disabled";
+            /** Format: uri */
             url?: string;
-            visibility?: string;
+            /** @enum {string} */
+            visibility?: "unknown" | "private" | "public" | "internal";
         };
         DependencyAssetDTO: {
-            assetKind: string;
-            assetType: string;
-            controllability: string;
+            /** @enum {string} */
+            assetKind: "repository" | "service" | "component" | "document" | "other";
+            /** @enum {string} */
+            assetType: "owned" | "opensource" | "closed_source" | "saas" | "third_party" | "internal_blackbox" | "middleware";
+            /** @enum {string} */
+            controllability: "unknown" | "full" | "partial" | "vendor" | "none";
             /** Format: date-time */
             createdAt: string;
             description: string;
@@ -325,13 +334,15 @@ export interface components {
             metadata: string;
             name: string;
             notes: string;
-            provider: string;
+            /** @enum {string} */
+            provider: "manual" | "github" | "gitlab" | "gitea" | "vendor" | "internal" | "other";
             /** @enum {string} */
             status: "active" | "disabled";
             /** Format: date-time */
             updatedAt: string;
             url: string;
-            visibility: string;
+            /** @enum {string} */
+            visibility: "unknown" | "private" | "public" | "internal";
         };
         DependencyAssetListDTO: {
             /**
@@ -352,9 +363,12 @@ export interface components {
             items: components["schemas"]["DependencyAssetUpdateDTO"][];
         };
         DependencyAssetUpdateDTO: {
-            assetKind: string;
-            assetType: string;
-            controllability: string;
+            /** @enum {string} */
+            assetKind: "repository" | "service" | "component" | "document" | "other";
+            /** @enum {string} */
+            assetType: "owned" | "opensource" | "closed_source" | "saas" | "third_party" | "internal_blackbox" | "middleware";
+            /** @enum {string} */
+            controllability: "unknown" | "full" | "partial" | "vendor" | "none";
             description: string;
             externalId: string;
             fullName: string;
@@ -362,11 +376,14 @@ export interface components {
             metadata: string;
             name: string;
             notes: string;
-            provider: string;
+            /** @enum {string} */
+            provider: "manual" | "github" | "gitlab" | "gitea" | "vendor" | "internal" | "other";
             /** @enum {string} */
             status: "active" | "disabled";
+            /** Format: uri */
             url: string;
-            visibility: string;
+            /** @enum {string} */
+            visibility: "unknown" | "private" | "public" | "internal";
         };
         ErrorDetail: {
             /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
@@ -613,7 +630,8 @@ export interface components {
             notes: string;
             portGroupId: string;
             portSlotId: string;
-            relationType: string;
+            /** @enum {string} */
+            relationType: "source" | "runtime" | "build" | "deploy" | "infra" | "api" | "docs" | "observability";
             required: boolean;
             /** Format: date-time */
             updatedAt: string;
@@ -623,7 +641,8 @@ export interface components {
             id?: string;
             notes?: string;
             portSlotId?: string;
-            relationType?: string;
+            /** @enum {string} */
+            relationType?: "source" | "runtime" | "build" | "deploy" | "infra" | "api" | "docs" | "observability";
             required?: boolean;
         };
         PortGroupBatchDTO: {
@@ -658,7 +677,8 @@ export interface components {
             runtimeName?: string;
             serviceIp?: string;
             slots?: components["schemas"]["PortSlotInputDTO"][];
-            status?: string;
+            /** @enum {string} */
+            status?: "available" | "planned" | "running" | "reserved" | "stopped";
             tags?: string;
         };
         PortGroupDTO: {
@@ -679,7 +699,8 @@ export interface components {
             runtimeName: string;
             serviceIp: string;
             slots: components["schemas"]["PortSlotDTO"][];
-            status: string;
+            /** @enum {string} */
+            status: "available" | "planned" | "running" | "reserved" | "stopped";
             tags: string;
             /** Format: date-time */
             updatedAt: string;
@@ -700,7 +721,8 @@ export interface components {
             notes: string;
             portGroupId: string;
             portSlotId: string;
-            relationType: string;
+            /** @enum {string} */
+            relationType: "source" | "runtime" | "build" | "deploy" | "infra" | "api" | "docs" | "observability";
             repository?: components["schemas"]["GithubRepositoryDTO"];
             repositoryId: string;
             required: boolean;
@@ -711,7 +733,8 @@ export interface components {
             id?: string;
             notes?: string;
             portSlotId?: string;
-            relationType?: string;
+            /** @enum {string} */
+            relationType?: "source" | "runtime" | "build" | "deploy" | "infra" | "api" | "docs" | "observability";
             repositoryId?: string;
             required?: boolean;
         };
@@ -739,7 +762,8 @@ export interface components {
             runtimeName: string;
             serviceIp: string;
             slots: components["schemas"]["PortSlotInputDTO"][];
-            status: string;
+            /** @enum {string} */
+            status: "available" | "planned" | "running" | "reserved" | "stopped";
             tags: string;
         };
         PortSlotDTO: {
@@ -747,27 +771,33 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             id: string;
-            kind: string;
+            /** @enum {string} */
+            kind: "app" | "db" | "cache" | "mq" | "middleware";
             name: string;
             notes: string;
             /** Format: int64 */
             port: number;
             portGroupId: string;
-            protocol: string;
-            status: string;
+            /** @enum {string} */
+            protocol: "tcp" | "udp" | "http" | "https" | "grpc" | "redis" | "mysql" | "postgres";
+            /** @enum {string} */
+            status: "planned" | "running" | "stopped";
             /** Format: date-time */
             updatedAt: string;
         };
         PortSlotInputDTO: {
             containerName?: string;
             id?: string;
-            kind?: string;
+            /** @enum {string} */
+            kind?: "app" | "db" | "cache" | "mq" | "middleware";
             name?: string;
             notes?: string;
             /** Format: int64 */
             port?: number;
-            protocol?: string;
-            status?: string;
+            /** @enum {string} */
+            protocol?: "tcp" | "udp" | "http" | "https" | "grpc" | "redis" | "mysql" | "postgres";
+            /** @enum {string} */
+            status?: "planned" | "running" | "stopped";
         };
         ServiceGroupBatchDTO: {
             /**
@@ -789,22 +819,26 @@ export interface components {
         };
         ServiceGroupCreateDTO: {
             description?: string;
-            kind?: string;
+            /** @enum {string} */
+            kind?: "service" | "cluster" | "stack" | "other";
             name: string;
             notes?: string;
             portGroups?: components["schemas"]["ServiceGroupPortGroupInputDTO"][];
-            status?: string;
+            /** @enum {string} */
+            status?: "active" | "planned" | "stopped";
         };
         ServiceGroupDTO: {
             /** Format: date-time */
             createdAt: string;
             description: string;
             id: string;
-            kind: string;
+            /** @enum {string} */
+            kind: "service" | "cluster" | "stack" | "other";
             name: string;
             notes: string;
             portGroups: components["schemas"]["ServiceGroupPortGroupDTO"][];
-            status: string;
+            /** @enum {string} */
+            status: "active" | "planned" | "stopped";
             /** Format: date-time */
             updatedAt: string;
         };
@@ -847,11 +881,13 @@ export interface components {
         ServiceGroupUpdateDTO: {
             description: string;
             id: string;
-            kind: string;
+            /** @enum {string} */
+            kind: "service" | "cluster" | "stack" | "other";
             name: string;
             notes: string;
             portGroups: components["schemas"]["ServiceGroupPortGroupInputDTO"][];
-            status: string;
+            /** @enum {string} */
+            status: "active" | "planned" | "stopped";
         };
     };
     responses: never;
@@ -866,10 +902,10 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string;
-                assetKind?: string;
-                assetType?: string;
-                provider?: string;
-                status?: string;
+                assetKind?: "repository" | "service" | "component" | "document" | "other";
+                assetType?: "owned" | "opensource" | "closed_source" | "saas" | "third_party" | "internal_blackbox" | "middleware";
+                provider?: "manual" | "github" | "gitlab" | "gitea" | "vendor" | "internal" | "other";
+                status?: "active" | "disabled";
             };
             header?: never;
             path?: never;
@@ -1152,7 +1188,7 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string;
-                status?: string;
+                status?: "active" | "stopped";
             };
             header?: never;
             path?: never;
@@ -1284,7 +1320,7 @@ export interface operations {
             query?: {
                 q?: string;
                 sort?: "port" | "environment" | "status" | "updated_desc";
-                status?: string;
+                status?: "available" | "planned" | "running" | "reserved" | "stopped";
             };
             header?: never;
             path?: never;
@@ -1416,7 +1452,7 @@ export interface operations {
             query?: {
                 q?: string;
                 sort?: "port" | "environment" | "status" | "updated_desc";
-                status?: string;
+                status?: "available" | "planned" | "running" | "reserved" | "stopped";
             };
             header?: never;
             path?: never;
@@ -1450,7 +1486,7 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string;
-                status?: string;
+                status?: "active" | "planned" | "stopped";
             };
             header?: never;
             path?: never;
