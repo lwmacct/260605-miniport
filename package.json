@@ -14,7 +14,7 @@
     "npm": "please-use-pnpm"
   },
   "type": "module",
-  "version": "0.51.261204",
+  "version": "0.52.261204",
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
     "@lwmacct/260627-antd-workbench": "^0.64.261020",
