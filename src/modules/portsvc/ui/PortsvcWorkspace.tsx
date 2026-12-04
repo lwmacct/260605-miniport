@@ -450,14 +450,25 @@ export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceP
                   value={search}
                   onChange={(event: ChangeEvent<HTMLInputElement>) => setSearch(event.target.value)}
                 />
-                <Select
-                  allowClear
-                  placeholder="状态"
-                  style={{ width: 140 }}
-                  value={view === "serviceGroups" ? serviceGroupStatus : portGroupStatus}
-                  options={view === "serviceGroups" ? serviceGroupStatusOptions : statusOptions}
-                  onChange={view === "serviceGroups" ? setServiceGroupStatus : setPortGroupStatus}
-                />
+                {view === "serviceGroups" ? (
+                  <Select
+                    allowClear
+                    placeholder="状态"
+                    style={{ width: 140 }}
+                    value={serviceGroupStatus}
+                    options={serviceGroupStatusOptions}
+                    onChange={setServiceGroupStatus}
+                  />
+                ) : (
+                  <Select
+                    allowClear
+                    placeholder="状态"
+                    style={{ width: 140 }}
+                    value={portGroupStatus}
+                    options={statusOptions}
+                    onChange={setPortGroupStatus}
+                  />
+                )}
                 {view !== "serviceGroups" ? (
                   <Select style={{ width: 150 }} value={sort} options={sortOptions} onChange={setSort} />
                 ) : null}
