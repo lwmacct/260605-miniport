@@ -2,7 +2,11 @@ module github.com/lwmacct/260605-miniport
 
 go 1.27.0
 
-ignore node_modules
+ignore (
+	./build
+	./dist
+	./node_modules
+)
 
 require (
 	github.com/danielgtaylor/huma/v2 v2.40.0
@@ -53,5 +57,3 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 	modernc.org/sqlite v1.61.0 // indirect
 )
-
-ignore ./node_modules
