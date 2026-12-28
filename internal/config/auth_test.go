@@ -16,8 +16,8 @@ func TestNormalizeAuthMeDefaults(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "/authme", normalized.PathPrefix)
 	require.Equal(t, []string{
-		"http://localhost:40238",
-		"http://localhost:40239",
+		"http://localhost:23208",
+		"http://localhost:23209",
 	}, normalized.Origins)
 	require.Len(t, normalized.StaticToken.Credentials, 1)
 	require.Equal(t, "lwmacct", normalized.AllowedGitHubUser)

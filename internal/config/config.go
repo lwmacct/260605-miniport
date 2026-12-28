@@ -117,12 +117,12 @@ func DefaultConfig() Config {
 				ReconcileInterval: 6 * time.Hour,
 			},
 			HTTP: ServerHTTP{
-				Listen:  ":40238",
+				Listen:  ":23208",
 				WebRoot: "${WEB_ROOT:-dist}",
 				AuthMe: ServerAuthMe{
 					Origins: []string{
-						"http://localhost:40238",
-						"http://localhost:40239",
+						"http://localhost:23208",
+						"http://localhost:23209",
 					},
 					Session: authme.SessionConfig{
 						Keys: []authme.SessionKey{{ID: "default", Secret: "${AUTHME_SESSION_KEY}"}}, //nolint:gosec // Environment variable placeholder.

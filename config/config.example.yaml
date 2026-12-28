@@ -30,7 +30,7 @@ server:
 
   # HTTP 服务配置
   http:
-    listen: ":40238" # HTTP 服务监听地址
+    listen: ":23208" # HTTP 服务监听地址
     web-root: "${WEB_ROOT:-dist}" # 静态 Web 根目录，留空则不托管前端
 
     # 单用户访问认证配置
@@ -39,8 +39,8 @@ server:
 
       # 允许浏览器访问应用的可信 origin
       origins:
-        - http://localhost:40238
-        - http://localhost:40239
+        - http://localhost:23208
+        - http://localhost:23209
 
       # 加密浏览器 Session 配置
       session:

@@ -84,17 +84,17 @@ go test -count=1 ./...
 golangci-lint run
 ```
 
-后端默认监听 `:40238`。Vite 默认监听 `:40239`，并把 `/api` 和 `/authme` 代理到后端。
+后端默认监听 `:23208`。Vite 默认监听 `:23209`，并把 `/api` 和 `/authme` 代理到后端。
 
 前端使用 hash 路由。主要页面入口：
 
 ```text
-http://localhost:40239/#/console/overview
-http://localhost:40239/#/console/hosts
-http://localhost:40239/#/console/port-groups
-http://localhost:40239/#/console/projects
-http://localhost:40239/#/console/service-groups
-http://localhost:40239/#/console/dependencies
+http://localhost:23209/#/console/overview
+http://localhost:23209/#/console/hosts
+http://localhost:23209/#/console/port-groups
+http://localhost:23209/#/console/projects
+http://localhost:23209/#/console/service-groups
+http://localhost:23209/#/console/dependencies
 ```
 
 界面支持明亮/暗色主题切换。主题状态保存在浏览器 `localStorage` 中，刷新后会保持上次选择。

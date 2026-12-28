@@ -39,7 +39,7 @@ tasks:
   dev:web:
     desc: Start the Vite frontend
     cmds:
-      - pnpm run dev -- --port 40239 --strictPort
+      - pnpm run dev -- --port 23209 --strictPort
 
   build:server:
     desc: Build backend binary
