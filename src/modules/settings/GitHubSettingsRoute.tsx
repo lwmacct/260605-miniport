@@ -7,7 +7,7 @@ import {
 } from "@ant-design/icons";
 import { WorkbenchPage, WorkbenchPanel } from "@lwmacct/260627-antd-workbench";
 import { useQueryClient } from "@tanstack/react-query";
-import { Alert, Avatar, Button, Input, Space, Table, Tag, Tooltip, Typography, message } from "antd";
+import { Alert, App, Avatar, Button, Input, Space, Table, Tag, Tooltip, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -29,6 +29,7 @@ function formatTime(value?: string) {
 }
 
 export function GitHubSettingsRoute() {
+  const { message } = App.useApp();
   const location = useLocation();
   const queryClient = useQueryClient();
   const [query, setQuery] = useState("");
@@ -158,8 +159,8 @@ export function GitHubSettingsRoute() {
         </Button>
       }
     >
-      {!enabled ? <Alert showIcon type="warning" message="GitHub App 未启用" /> : null}
-      {loadError ? <Alert showIcon type="error" message="GitHub 数据加载失败" description={loadError.message} /> : null}
+      {!enabled ? <Alert showIcon type="warning" title="GitHub App 未启用" /> : null}
+      {loadError ? <Alert showIcon type="error" title="GitHub 数据加载失败" description={loadError.message} /> : null}
       <WorkbenchPanel title="已连接账号">
         <Table
           rowKey="id"

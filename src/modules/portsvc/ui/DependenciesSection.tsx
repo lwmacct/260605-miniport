@@ -93,7 +93,7 @@ export function DependenciesSection({ dependencyAssets, groups, repositories, on
   ];
 
   return (
-    <Space direction="vertical" size={16} className="content-stack">
+    <Space orientation="vertical" size={16} className="content-stack">
       <Row gutter={[12, 12]}>
         <Col xs={24} sm={6}>
           <WorkbenchPanel><Statistic title="服务组件" value={stats.slots} /></WorkbenchPanel>

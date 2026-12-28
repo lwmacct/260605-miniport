@@ -130,7 +130,7 @@ export function ServiceDrawer({
               children: (
                 <Form.List name="slots">
                   {(fields: FormListFieldData[], { add, remove }: FormListOperation) => (
-                    <Space direction="vertical" className="content-stack">
+                    <Space orientation="vertical" className="content-stack">
                       <Button icon={<PlusOutlined />} onClick={() => add({ kind: "app", protocol: "tcp", status: "planned" })}>
                         添加槽位
                       </Button>
@@ -177,7 +177,7 @@ export function ServiceDrawer({
               children: (
                 <Form.List name="repositoryLinks">
                   {(fields: FormListFieldData[], { add, remove }: FormListOperation) => (
-                    <Space direction="vertical" className="content-stack">
+                    <Space orientation="vertical" className="content-stack">
                       <Button icon={<PlusOutlined />} onClick={() => add({ relationType: "source", required: true })}>
                         添加仓库关系
                       </Button>
@@ -227,7 +227,7 @@ export function ServiceDrawer({
               children: (
                 <Form.List name="assetLinks">
                   {(fields: FormListFieldData[], { add, remove }: FormListOperation) => (
-                    <Space direction="vertical" className="content-stack">
+                    <Space orientation="vertical" className="content-stack">
                       <Button icon={<PlusOutlined />} onClick={() => add({ relationType: "runtime", required: true })}>
                         添加资产关系
                       </Button>

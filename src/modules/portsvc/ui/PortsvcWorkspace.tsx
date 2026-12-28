@@ -1,5 +1,5 @@
 import { DownloadOutlined, PlusOutlined, ReloadOutlined, SearchOutlined } from "@ant-design/icons";
-import { Alert, Button, Flex, Form, Input, Modal, Select, Space, Spin, Typography, message } from "antd";
+import { Alert, App, Button, Flex, Form, Input, Modal, Select, Space, Spin, Typography } from "antd";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ChangeEvent, ReactNode } from "react";
@@ -66,6 +66,7 @@ type PortsvcWorkspaceProps = {
 };
 
 export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceProps) {
+  const { message } = App.useApp();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -368,7 +369,7 @@ export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceP
       </div>
     );
   } else if (dataError) {
-    content = <Alert showIcon type="error" message="加载数据失败" description={dataError.message} />;
+    content = <Alert showIcon type="error" title="加载数据失败" description={dataError.message} />;
   } else {
     switch (view) {
       case "hosts":
@@ -624,7 +625,7 @@ export function PortsvcWorkspace({ description, title, view }: PortsvcWorkspaceP
           </Form.Item>
           <Form.List name="portGroups">
             {(fields: FormListFieldData[], { add, remove }: FormListOperation) => (
-              <Space direction="vertical" className="content-stack">
+              <Space orientation="vertical" className="content-stack">
                 <Button icon={<PlusOutlined />} onClick={() => add({ role: "" })}>
                   添加运行环境
                 </Button>

@@ -1,6 +1,6 @@
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { WorkbenchPanel } from "@lwmacct/260627-antd-workbench";
-import { Button, Descriptions, Drawer, Modal, Space, Table, Tag, Typography } from "antd";
+import { App, Button, Descriptions, Drawer, Space, Table, Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import type { PortGroupItem, ServiceGroupItem, ServiceGroupPortGroupItem } from "../model/portsvcTypes";
 import { statusTag } from "../model/portsvcUtils";
@@ -24,6 +24,7 @@ export function ServiceGroupDetailDrawer({
   onEdit,
   serviceGroup,
 }: ServiceGroupDetailDrawerProps) {
+  const { modal } = App.useApp();
   const groupByID = new Map(groups.map((group) => [group.id, group]));
   const members: ServiceGroupMember[] = serviceGroup
     ? serviceGroup.portGroups.map((member) => ({
@@ -117,7 +118,7 @@ export function ServiceGroupDetailDrawer({
               danger
               icon={<DeleteOutlined />}
               onClick={() => {
-                Modal.confirm({
+                modal.confirm({
                   title: "删除服务组",
                   content: serviceGroup.name,
                   onOk: () => onDelete(serviceGroup),
@@ -131,7 +132,7 @@ export function ServiceGroupDetailDrawer({
       }
     >
       {serviceGroup ? (
-        <Space direction="vertical" size={16} className="content-stack">
+        <Space orientation="vertical" size={16} className="content-stack">
           <WorkbenchPanel>
             <Descriptions
               size="small"

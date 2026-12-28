@@ -90,7 +90,7 @@ export function PortGroupsUsageSection({ groups, onCreateGroup }: PortGroupsUsag
   ];
 
   return (
-    <Space direction="vertical" size={16} className="content-stack">
+    <Space orientation="vertical" size={16} className="content-stack">
       <Row gutter={[12, 12]}>
         <Col xs={24} sm={12} xl={6}>
           <WorkbenchPanel><Statistic title="端口组容量" value={totalGroups} /></WorkbenchPanel>
