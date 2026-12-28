@@ -245,7 +245,7 @@ func utilNowUTC() time.Time {
 	return time.Now().UTC()
 }
 
-func utilValidateEnum(field, value string) error {
+func validateEnum(field, value string) error {
 	allowed := utilPortsvcEnums()[field]
 	if _, ok := allowed[value]; !ok {
 		return utilBadPortsvcRequest(field + " is invalid")
@@ -253,7 +253,7 @@ func utilValidateEnum(field, value string) error {
 	return nil
 }
 
-func utilNormalizeHTTPURL(value string) (string, error) {
+func normalizeHTTPURL(value string) (string, error) {
 	if value == "" {
 		return "", nil
 	}
@@ -268,7 +268,7 @@ func utilNormalizeHTTPURL(value string) (string, error) {
 	return parsed.String(), nil
 }
 
-func utilNormalizeHost(payload HostPayload) (*Host, error) {
+func normalizeHost(payload HostPayload) (*Host, error) {
 	host := &Host{
 		Name:   strings.TrimSpace(payload.Name),
 		IP:     strings.TrimSpace(payload.IP),
@@ -294,7 +294,7 @@ func utilNormalizeHost(payload HostPayload) (*Host, error) {
 	return host, nil
 }
 
-func utilNormalizeDependencyAsset(payload DependencyAssetPayload) (*DependencyAsset, error) {
+func normalizeDependencyAsset(payload DependencyAssetPayload) (*DependencyAsset, error) {
 	asset := &DependencyAsset{
 		Name:            strings.TrimSpace(payload.Name),
 		AssetKind:       strings.TrimSpace(payload.AssetKind),
@@ -331,25 +331,25 @@ func utilNormalizeDependencyAsset(payload DependencyAssetPayload) (*DependencyAs
 	if asset.Status == "" {
 		asset.Status = defaultAssetStatus
 	}
-	if err := utilValidateEnum("asset kind", asset.AssetKind); err != nil {
+	if err := validateEnum("asset kind", asset.AssetKind); err != nil {
 		return nil, err
 	}
-	if err := utilValidateEnum("asset type", asset.AssetType); err != nil {
+	if err := validateEnum("asset type", asset.AssetType); err != nil {
 		return nil, err
 	}
-	if err := utilValidateEnum("asset provider", asset.Provider); err != nil {
+	if err := validateEnum("asset provider", asset.Provider); err != nil {
 		return nil, err
 	}
-	if err := utilValidateEnum("asset visibility", asset.Visibility); err != nil {
+	if err := validateEnum("asset visibility", asset.Visibility); err != nil {
 		return nil, err
 	}
-	if err := utilValidateEnum("asset controllability", asset.Controllability); err != nil {
+	if err := validateEnum("asset controllability", asset.Controllability); err != nil {
 		return nil, err
 	}
-	if err := utilValidateEnum("asset status", asset.Status); err != nil {
+	if err := validateEnum("asset status", asset.Status); err != nil {
 		return nil, err
 	}
-	normalizedURL, err := utilNormalizeHTTPURL(asset.URL)
+	normalizedURL, err := normalizeHTTPURL(asset.URL)
 	if err != nil {
 		return nil, err
 	}
@@ -357,7 +357,11 @@ func utilNormalizeDependencyAsset(payload DependencyAssetPayload) (*DependencyAs
 	return asset, nil
 }
 
-func utilNormalizePortGroup(ctx context.Context, store *repository.Store, current *PortGroup, payload PortGroupPayload) (*PortGroup, error) {
+func normalizePortGroup(ctx context.Context, store *repository.Store, current *PortGroup, payload PortGroupPayload) (*PortGroup, error) {
+	currentID := ""
+	if current != nil {
+		currentID = current.ID
+	}
 	hostID := strings.TrimSpace(payload.HostID)
 	if hostID != "" {
 		if _, err := store.FetchPortsvcHostByID(ctx, hostID); err != nil {
@@ -367,7 +371,7 @@ func utilNormalizePortGroup(ctx context.Context, store *repository.Store, curren
 
 	portPrefix := payload.PortPrefix
 	if portPrefix == 0 {
-		allocated, err := utilNextAvailablePortPrefix(ctx, store, utilCurrentPortGroupID(current))
+		allocated, err := utilAllocatePortPrefix(ctx, store, currentID)
 		if err != nil {
 			return nil, err
 		}
@@ -393,7 +397,7 @@ func utilNormalizePortGroup(ctx context.Context, store *repository.Store, curren
 	if group.Status == "" {
 		group.Status = defaultPortGroupStatus
 	}
-	if err := utilValidateEnum("port group status", group.Status); err != nil {
+	if err := validateEnum("port group status", group.Status); err != nil {
 		return nil, err
 	}
 	if group.ServiceIP != "" {
@@ -402,13 +406,13 @@ func utilNormalizePortGroup(ctx context.Context, store *repository.Store, curren
 			return nil, utilBadPortsvcRequest("service IP must be a valid IP address")
 		}
 	}
-	if err := utilValidatePortGroup(ctx, store, utilCurrentPortGroupID(current), group); err != nil {
+	if err := validatePortGroup(ctx, store, currentID, group); err != nil {
 		return nil, err
 	}
 	return group, nil
 }
 
-func utilNormalizeServiceGroup(payload ServiceGroupPayload) (*ServiceGroup, error) {
+func normalizeServiceGroup(payload ServiceGroupPayload) (*ServiceGroup, error) {
 	group := &ServiceGroup{
 		Name:        strings.TrimSpace(payload.Name),
 		Kind:        strings.TrimSpace(payload.Kind),
@@ -425,23 +429,16 @@ func utilNormalizeServiceGroup(payload ServiceGroupPayload) (*ServiceGroup, erro
 	if group.Status == "" {
 		group.Status = defaultServiceGroupStatus
 	}
-	if err := utilValidateEnum("service group kind", group.Kind); err != nil {
+	if err := validateEnum("service group kind", group.Kind); err != nil {
 		return nil, err
 	}
-	if err := utilValidateEnum("service group status", group.Status); err != nil {
+	if err := validateEnum("service group status", group.Status); err != nil {
 		return nil, err
 	}
 	return group, nil
 }
 
-func utilCurrentPortGroupID(group *PortGroup) string {
-	if group == nil {
-		return ""
-	}
-	return group.ID
-}
-
-func utilValidatePortGroup(ctx context.Context, store *repository.Store, currentID string, group *PortGroup) error {
+func validatePortGroup(ctx context.Context, store *repository.Store, currentID string, group *PortGroup) error {
 	if group.PortPrefix < allocationPortPrefixMin || group.PortPrefix > allocationPortPrefixMax {
 		return utilBadPortsvcRequest("portPrefix must be between 1000 and 5999")
 	}
@@ -461,7 +458,9 @@ func utilValidatePortGroup(ctx context.Context, store *repository.Store, current
 	return nil
 }
 
-func utilNextAvailablePortPrefix(ctx context.Context, store *repository.Store, excludeID string) (int, error) {
+// utilAllocatePortPrefix returns the lowest free port group prefix, ignoring the
+// group identified by excludeID so an update keeps its own allocation.
+func utilAllocatePortPrefix(ctx context.Context, store *repository.Store, excludeID string) (int, error) {
 	used, err := store.ListPortsvcPortGroupPrefixes(ctx, excludeID)
 	if err != nil {
 		return 0, err
@@ -478,7 +477,7 @@ func utilNextAvailablePortPrefix(ctx context.Context, store *repository.Store, e
 	return 0, utilBadPortsvcRequest("no available port groups")
 }
 
-func utilNormalizePortSlot(group PortGroup, payload PortSlotPayload) (*PortSlot, error) {
+func normalizePortSlot(group PortGroup, payload PortSlotPayload) (*PortSlot, error) {
 	slot := &PortSlot{
 		ID:            strings.TrimSpace(payload.ID),
 		PortGroupID:   group.ID,
@@ -509,19 +508,19 @@ func utilNormalizePortSlot(group PortGroup, payload PortSlotPayload) (*PortSlot,
 	slot.Kind = strings.ToLower(slot.Kind)
 	slot.Protocol = strings.ToLower(slot.Protocol)
 	slot.Status = strings.ToLower(slot.Status)
-	if err := utilValidateEnum("slot kind", slot.Kind); err != nil {
+	if err := validateEnum("slot kind", slot.Kind); err != nil {
 		return nil, err
 	}
-	if err := utilValidateEnum("slot protocol", slot.Protocol); err != nil {
+	if err := validateEnum("slot protocol", slot.Protocol); err != nil {
 		return nil, err
 	}
-	if err := utilValidateEnum("slot status", slot.Status); err != nil {
+	if err := validateEnum("slot status", slot.Status); err != nil {
 		return nil, err
 	}
 	return slot, nil
 }
 
-func utilNormalizePortSlots(group PortGroup, payloads []PortSlotPayload) ([]PortSlot, error) {
+func normalizePortSlots(group PortGroup, payloads []PortSlotPayload) ([]PortSlot, error) {
 	out := make([]PortSlot, 0, len(payloads))
 	ports := map[int]struct{}{}
 	ids := map[string]struct{}{}
@@ -529,7 +528,7 @@ func utilNormalizePortSlots(group PortGroup, payloads []PortSlotPayload) ([]Port
 		if strings.TrimSpace(payload.Name) == "" && payload.Port == 0 {
 			continue
 		}
-		slot, err := utilNormalizePortSlot(group, payload)
+		slot, err := normalizePortSlot(group, payload)
 		if err != nil {
 			return nil, err
 		}
@@ -548,7 +547,7 @@ func utilNormalizePortSlots(group PortGroup, payloads []PortSlotPayload) ([]Port
 	return out, nil
 }
 
-func utilNormalizeAssetLinks(ctx context.Context, store *repository.Store, group PortGroup, payloads []PortGroupAssetLinkPayload) ([]PortGroupAssetLink, error) {
+func normalizeAssetLinks(ctx context.Context, store *repository.Store, group PortGroup, payloads []PortGroupAssetLinkPayload) ([]PortGroupAssetLink, error) {
 	out := make([]PortGroupAssetLink, 0, len(payloads))
 	seen := map[string]struct{}{}
 	for _, payload := range payloads {
@@ -574,7 +573,7 @@ func utilNormalizeAssetLinks(ctx context.Context, store *repository.Store, group
 			relationType = defaultRelationType
 		}
 		relationType = strings.ToLower(relationType)
-		if err := utilValidateEnum("asset relation type", relationType); err != nil {
+		if err := validateEnum("asset relation type", relationType); err != nil {
 			return nil, err
 		}
 		key := portSlotID + "\x00" + assetID + "\x00" + relationType
@@ -594,7 +593,7 @@ func utilNormalizeAssetLinks(ctx context.Context, store *repository.Store, group
 	return out, nil
 }
 
-func utilNormalizeRepositoryLinks(ctx context.Context, store *repository.Store, group PortGroup, payloads []PortGroupRepositoryLinkPayload) ([]PortGroupRepositoryLink, error) {
+func normalizeRepositoryLinks(ctx context.Context, store *repository.Store, group PortGroup, payloads []PortGroupRepositoryLinkPayload) ([]PortGroupRepositoryLink, error) {
 	out := make([]PortGroupRepositoryLink, 0, len(payloads))
 	seen := map[string]struct{}{}
 	for _, payload := range payloads {
@@ -620,7 +619,7 @@ func utilNormalizeRepositoryLinks(ctx context.Context, store *repository.Store, 
 			relationType = "source"
 		}
 		relationType = strings.ToLower(relationType)
-		if err := utilValidateEnum("repository relation type", relationType); err != nil {
+		if err := validateEnum("repository relation type", relationType); err != nil {
 			return nil, err
 		}
 		key := portSlotID + "\x00" + repositoryID + "\x00" + relationType
@@ -636,7 +635,7 @@ func utilNormalizeRepositoryLinks(ctx context.Context, store *repository.Store, 
 	return out, nil
 }
 
-func utilNormalizeServiceGroupPortGroups(ctx context.Context, store *repository.Store, group ServiceGroup, payloads []ServiceGroupPortGroupPayload) ([]ServiceGroupPortGroup, error) {
+func normalizeServiceGroupPortGroups(ctx context.Context, store *repository.Store, group ServiceGroup, payloads []ServiceGroupPortGroupPayload) ([]ServiceGroupPortGroup, error) {
 	out := make([]ServiceGroupPortGroup, 0, len(payloads))
 	seen := map[string]struct{}{}
 	for _, payload := range payloads {

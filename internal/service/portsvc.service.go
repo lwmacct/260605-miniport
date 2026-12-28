@@ -21,10 +21,17 @@ func NewPortsvcService(store *repository.Store) *PortsvcService {
 	return &PortsvcService{store: store}
 }
 
+// withTx runs fn with a service bound to the current transaction. Every write
+// in a batch therefore shares one transaction and one rollback boundary.
+func (s *PortsvcService) withTx(ctx context.Context, fn func(ctx context.Context, tx *PortsvcService) error) error {
+	return s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
+		return fn(ctx, &PortsvcService{store: txStore})
+	})
+}
+
 func (s *PortsvcService) CreateHosts(ctx context.Context, payloads []HostPayload) ([]Host, error) {
 	items := make([]Host, 0, len(payloads))
-	err := s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	err := s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		for _, payload := range payloads {
 			item, err := tx.CreateHost(ctx, payload)
 			if err != nil {
@@ -39,8 +46,7 @@ func (s *PortsvcService) CreateHosts(ctx context.Context, payloads []HostPayload
 
 func (s *PortsvcService) UpdateHosts(ctx context.Context, inputs []HostUpdateInput) ([]Host, error) {
 	items := make([]Host, 0, len(inputs))
-	err := s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	err := s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		for _, input := range inputs {
 			item, err := tx.UpdateHost(ctx, input.ID, input.Payload)
 			if err != nil {
@@ -54,8 +60,7 @@ func (s *PortsvcService) UpdateHosts(ctx context.Context, inputs []HostUpdateInp
 }
 
 func (s *PortsvcService) DeleteHosts(ctx context.Context, ids []string) error {
-	return s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	return s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		for _, id := range ids {
 			if err := tx.DeleteHost(ctx, id); err != nil {
 				return err
@@ -70,7 +75,7 @@ func (s *PortsvcService) ListHosts(ctx context.Context, params HostListParams) (
 }
 
 func (s *PortsvcService) CreateHost(ctx context.Context, payload HostPayload) (*Host, error) {
-	host, err := utilNormalizeHost(payload)
+	host, err := normalizeHost(payload)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +90,7 @@ func (s *PortsvcService) CreateHost(ctx context.Context, payload HostPayload) (*
 }
 
 func (s *PortsvcService) UpdateHost(ctx context.Context, id string, payload HostPayload) (*Host, error) {
-	host, err := utilNormalizeHost(payload)
+	host, err := normalizeHost(payload)
 	if err != nil {
 		return nil, err
 	}
@@ -116,8 +121,7 @@ func (s *PortsvcService) ListDependencyAssets(ctx context.Context, params Depend
 
 func (s *PortsvcService) CreateDependencyAssets(ctx context.Context, payloads []DependencyAssetPayload) ([]DependencyAsset, error) {
 	items := make([]DependencyAsset, 0, len(payloads))
-	err := s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	err := s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		for _, payload := range payloads {
 			item, err := tx.CreateDependencyAsset(ctx, payload)
 			if err != nil {
@@ -132,8 +136,7 @@ func (s *PortsvcService) CreateDependencyAssets(ctx context.Context, payloads []
 
 func (s *PortsvcService) UpdateDependencyAssets(ctx context.Context, inputs []DependencyAssetUpdateInput) ([]DependencyAsset, error) {
 	items := make([]DependencyAsset, 0, len(inputs))
-	err := s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	err := s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		for _, input := range inputs {
 			item, err := tx.UpdateDependencyAsset(ctx, input.ID, input.Payload)
 			if err != nil {
@@ -147,8 +150,7 @@ func (s *PortsvcService) UpdateDependencyAssets(ctx context.Context, inputs []De
 }
 
 func (s *PortsvcService) DeleteDependencyAssets(ctx context.Context, ids []string) error {
-	return s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	return s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		for _, id := range ids {
 			if err := tx.DeleteDependencyAsset(ctx, id); err != nil {
 				return err
@@ -159,7 +161,7 @@ func (s *PortsvcService) DeleteDependencyAssets(ctx context.Context, ids []strin
 }
 
 func (s *PortsvcService) CreateDependencyAsset(ctx context.Context, payload DependencyAssetPayload) (*DependencyAsset, error) {
-	asset, err := utilNormalizeDependencyAsset(payload)
+	asset, err := normalizeDependencyAsset(payload)
 	if err != nil {
 		return nil, err
 	}
@@ -178,7 +180,7 @@ func (s *PortsvcService) UpdateDependencyAsset(ctx context.Context, id string, p
 	if err != nil {
 		return nil, utilWrapNotFound(err, "dependency asset not found")
 	}
-	asset, err := utilNormalizeDependencyAsset(payload)
+	asset, err := normalizeDependencyAsset(payload)
 	if err != nil {
 		return nil, err
 	}
@@ -212,8 +214,7 @@ func (s *PortsvcService) ListServiceGroups(ctx context.Context, params ServiceGr
 
 func (s *PortsvcService) CreateServiceGroups(ctx context.Context, payloads []ServiceGroupPayload) ([]ServiceGroupView, error) {
 	ids := make([]string, 0, len(payloads))
-	err := s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	err := s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		for _, payload := range payloads {
 			item, err := tx.CreateServiceGroup(ctx, payload)
 			if err != nil {
@@ -231,8 +232,7 @@ func (s *PortsvcService) CreateServiceGroups(ctx context.Context, payloads []Ser
 
 func (s *PortsvcService) UpdateServiceGroups(ctx context.Context, inputs []ServiceGroupUpdateInput) ([]ServiceGroupView, error) {
 	ids := make([]string, 0, len(inputs))
-	err := s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	err := s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		for _, input := range inputs {
 			item, err := tx.UpdateServiceGroup(ctx, input.ID, input.Payload)
 			if err != nil {
@@ -249,8 +249,7 @@ func (s *PortsvcService) UpdateServiceGroups(ctx context.Context, inputs []Servi
 }
 
 func (s *PortsvcService) DeleteServiceGroups(ctx context.Context, ids []string) error {
-	return s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	return s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		for _, id := range ids {
 			if err := tx.DeleteServiceGroup(ctx, id); err != nil {
 				return err
@@ -273,7 +272,7 @@ func (s *PortsvcService) GetServiceGroup(ctx context.Context, id string) (*Servi
 }
 
 func (s *PortsvcService) CreateServiceGroup(ctx context.Context, payload ServiceGroupPayload) (*ServiceGroupView, error) {
-	group, err := utilNormalizeServiceGroup(payload)
+	group, err := normalizeServiceGroup(payload)
 	if err != nil {
 		return nil, err
 	}
@@ -281,8 +280,7 @@ func (s *PortsvcService) CreateServiceGroup(ctx context.Context, payload Service
 	now := utilNowUTC()
 	group.CreatedAt = now
 	group.UpdatedAt = now
-	err = s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	err = s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		created, createErr := tx.store.CreatePortsvcServiceGroup(ctx, group)
 		if createErr != nil {
 			return createErr
@@ -304,13 +302,12 @@ func (s *PortsvcService) UpdateServiceGroup(ctx context.Context, id string, payl
 	if err != nil {
 		return nil, utilWrapNotFound(err, "service group not found")
 	}
-	group, err := utilNormalizeServiceGroup(payload)
+	group, err := normalizeServiceGroup(payload)
 	if err != nil {
 		return nil, err
 	}
 	group.UpdatedAt = utilNowUTC()
-	err = s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	err = s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		updated, updateErr := tx.store.UpdatePortsvcServiceGroup(ctx, id, group)
 		if updateErr != nil {
 			return updateErr
@@ -345,8 +342,7 @@ func (s *PortsvcService) ListPortGroups(ctx context.Context, params PortGroupLis
 
 func (s *PortsvcService) CreatePortGroups(ctx context.Context, payloads []PortGroupPayload) ([]PortGroupView, error) {
 	ids := make([]string, 0, len(payloads))
-	err := s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	err := s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		for _, payload := range payloads {
 			item, err := tx.CreatePortGroup(ctx, payload)
 			if err != nil {
@@ -364,8 +360,7 @@ func (s *PortsvcService) CreatePortGroups(ctx context.Context, payloads []PortGr
 
 func (s *PortsvcService) UpdatePortGroups(ctx context.Context, inputs []PortGroupUpdateInput) ([]PortGroupView, error) {
 	ids := make([]string, 0, len(inputs))
-	err := s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	err := s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		for _, input := range inputs {
 			item, err := tx.UpdatePortGroup(ctx, input.ID, input.Payload)
 			if err != nil {
@@ -382,8 +377,7 @@ func (s *PortsvcService) UpdatePortGroups(ctx context.Context, inputs []PortGrou
 }
 
 func (s *PortsvcService) DeletePortGroups(ctx context.Context, ids []string) error {
-	return s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	return s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		for _, id := range ids {
 			if err := tx.DeletePortGroup(ctx, id); err != nil {
 				return err
@@ -406,7 +400,7 @@ func (s *PortsvcService) GetPortGroup(ctx context.Context, id string) (*PortGrou
 }
 
 func (s *PortsvcService) CreatePortGroup(ctx context.Context, payload PortGroupPayload) (*PortGroupView, error) {
-	group, err := utilNormalizePortGroup(ctx, s.store, nil, payload)
+	group, err := normalizePortGroup(ctx, s.store, nil, payload)
 	if err != nil {
 		return nil, err
 	}
@@ -414,8 +408,7 @@ func (s *PortsvcService) CreatePortGroup(ctx context.Context, payload PortGroupP
 	now := utilNowUTC()
 	group.CreatedAt = now
 	group.UpdatedAt = now
-	err = s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	err = s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		created, createErr := tx.store.CreatePortsvcPortGroup(ctx, group)
 		if createErr != nil {
 			return createErr
@@ -437,13 +430,12 @@ func (s *PortsvcService) UpdatePortGroup(ctx context.Context, id string, payload
 	if err != nil {
 		return nil, utilWrapNotFound(err, "port group not found")
 	}
-	group, err := utilNormalizePortGroup(ctx, s.store, current, payload)
+	group, err := normalizePortGroup(ctx, s.store, current, payload)
 	if err != nil {
 		return nil, err
 	}
 	group.UpdatedAt = utilNowUTC()
-	err = s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		tx := &PortsvcService{store: txStore}
+	err = s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
 		updated, updateErr := tx.store.UpdatePortsvcPortGroup(ctx, id, group)
 		if updateErr != nil {
 			return updateErr
@@ -460,15 +452,15 @@ func (s *PortsvcService) UpdatePortGroup(ctx context.Context, id string, payload
 }
 
 func (s *PortsvcService) DeletePortGroup(ctx context.Context, id string) error {
-	return s.store.RunInTx(ctx, func(ctx context.Context, txStore *repository.Store) error {
-		count, err := txStore.CountPortsvcPortGroupsByIDs(ctx, []string{id})
+	return s.withTx(ctx, func(ctx context.Context, tx *PortsvcService) error {
+		count, err := tx.store.CountPortsvcPortGroupsByIDs(ctx, []string{id})
 		if err != nil {
 			return err
 		}
 		if count == 0 {
 			return utilPortsvcNotFound("port group not found")
 		}
-		return txStore.DeletePortsvcPortGroups(ctx, []string{id})
+		return tx.store.DeletePortsvcPortGroups(ctx, []string{id})
 	})
 }
 
@@ -546,7 +538,7 @@ func (s *PortsvcService) serviceGroupViewsByIDs(ctx context.Context, ids []strin
 }
 
 func (s *PortsvcService) replaceServiceGroupPortGroups(ctx context.Context, group ServiceGroup, payload ServiceGroupPayload, now time.Time) error {
-	portGroups, err := utilNormalizeServiceGroupPortGroups(ctx, s.store, group, payload.PortGroups)
+	portGroups, err := normalizeServiceGroupPortGroups(ctx, s.store, group, payload.PortGroups)
 	if err != nil {
 		return err
 	}
@@ -600,15 +592,15 @@ func (s *PortsvcService) portGroupViewsByIDs(ctx context.Context, ids []string) 
 }
 
 func (s *PortsvcService) replacePortGroupChildren(ctx context.Context, group PortGroup, payload PortGroupPayload, now time.Time) error {
-	slots, err := utilNormalizePortSlots(group, payload.Slots)
+	slots, err := normalizePortSlots(group, payload.Slots)
 	if err != nil {
 		return err
 	}
-	links, err := utilNormalizeAssetLinks(ctx, s.store, group, payload.AssetLinks)
+	links, err := normalizeAssetLinks(ctx, s.store, group, payload.AssetLinks)
 	if err != nil {
 		return err
 	}
-	repositoryLinks, err := utilNormalizeRepositoryLinks(ctx, s.store, group, payload.RepositoryLinks)
+	repositoryLinks, err := normalizeRepositoryLinks(ctx, s.store, group, payload.RepositoryLinks)
 	if err != nil {
 		return err
 	}
