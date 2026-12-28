@@ -364,26 +364,26 @@ export interface components {
         };
         DependencyAssetUpdateDTO: {
             /** @enum {string} */
-            assetKind: "repository" | "service" | "component" | "document" | "other";
+            assetKind?: "repository" | "service" | "component" | "document" | "other";
             /** @enum {string} */
-            assetType: "owned" | "opensource" | "closed_source" | "saas" | "third_party" | "internal_blackbox" | "middleware";
+            assetType?: "owned" | "opensource" | "closed_source" | "saas" | "third_party" | "internal_blackbox" | "middleware";
             /** @enum {string} */
-            controllability: "unknown" | "full" | "partial" | "vendor" | "none";
-            description: string;
-            externalId: string;
-            fullName: string;
+            controllability?: "unknown" | "full" | "partial" | "vendor" | "none";
+            description?: string;
+            externalId?: string;
+            fullName?: string;
             id: string;
-            metadata: string;
+            metadata?: string;
             name: string;
-            notes: string;
+            notes?: string;
             /** @enum {string} */
-            provider: "manual" | "github" | "gitlab" | "gitea" | "vendor" | "internal" | "other";
+            provider?: "manual" | "github" | "gitlab" | "gitea" | "vendor" | "internal" | "other";
             /** @enum {string} */
-            status: "active" | "disabled";
+            status?: "active" | "disabled";
             /** Format: uri */
             url?: string;
             /** @enum {string} */
-            visibility: "unknown" | "private" | "public" | "internal";
+            visibility?: "unknown" | "private" | "public" | "internal";
         };
         ErrorDetail: {
             /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
@@ -600,12 +600,12 @@ export interface components {
         };
         HostUpdateDTO: {
             id: string;
-            ip: string;
+            ip?: string;
             name: string;
-            notes: string;
-            spec: string;
+            notes?: string;
+            spec?: string;
             /** @enum {string} */
-            status: "active" | "stopped";
+            status?: "active" | "stopped";
         };
         MetaDTO: {
             /**
@@ -748,23 +748,23 @@ export interface components {
             items: components["schemas"]["PortGroupUpdateDTO"][];
         };
         PortGroupUpdateDTO: {
-            assetLinks: components["schemas"]["PortGroupAssetLinkInputDTO"][];
-            environmentName: string;
-            environmentOwner: string;
-            hostId: string;
+            assetLinks?: components["schemas"]["PortGroupAssetLinkInputDTO"][];
+            environmentName?: string;
+            environmentOwner?: string;
+            hostId?: string;
             id: string;
-            notes: string;
+            notes?: string;
             /** Format: int64 */
-            portPrefix: number;
-            repositoryLinks: components["schemas"]["PortGroupRepositoryLinkInputDTO"][];
+            portPrefix?: number;
+            repositoryLinks?: components["schemas"]["PortGroupRepositoryLinkInputDTO"][];
             /** @enum {string} */
-            runtimeMode: "dind" | "host";
-            runtimeName: string;
-            serviceIp: string;
-            slots: components["schemas"]["PortSlotInputDTO"][];
+            runtimeMode?: "dind" | "host";
+            runtimeName?: string;
+            serviceIp?: string;
+            slots?: components["schemas"]["PortSlotInputDTO"][];
             /** @enum {string} */
-            status: "available" | "planned" | "running" | "reserved" | "stopped";
-            tags: string;
+            status?: "available" | "planned" | "running" | "reserved" | "stopped";
+            tags?: string;
         };
         PortSlotDTO: {
             containerName: string;
@@ -879,15 +879,15 @@ export interface components {
             items: components["schemas"]["ServiceGroupUpdateDTO"][];
         };
         ServiceGroupUpdateDTO: {
-            description: string;
+            description?: string;
             id: string;
             /** @enum {string} */
-            kind: "service" | "cluster" | "stack" | "other";
+            kind?: "service" | "cluster" | "stack" | "other";
             name: string;
-            notes: string;
-            portGroups: components["schemas"]["ServiceGroupPortGroupInputDTO"][];
+            notes?: string;
+            portGroups?: components["schemas"]["ServiceGroupPortGroupInputDTO"][];
             /** @enum {string} */
-            status: "active" | "planned" | "stopped";
+            status?: "active" | "planned" | "stopped";
         };
     };
     responses: never;

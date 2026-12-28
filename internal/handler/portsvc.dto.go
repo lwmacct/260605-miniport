@@ -19,7 +19,8 @@ type HostBatchDTO struct {
 	Items []HostDTO `json:"items" nullable:"false"`
 }
 
-type HostCreateDTO struct {
+// HostFieldsDTO carries the writable host fields shared by create and update.
+type HostFieldsDTO struct {
 	Name   string `json:"name" minLength:"1"`
 	IP     string `json:"ip,omitempty"`
 	Spec   string `json:"spec,omitempty"`
@@ -27,13 +28,13 @@ type HostCreateDTO struct {
 	Notes  string `json:"notes,omitempty"`
 }
 
+type HostCreateDTO struct {
+	HostFieldsDTO
+}
+
 type HostUpdateDTO struct {
-	ID     string `json:"id" minLength:"1"`
-	Name   string `json:"name" minLength:"1"`
-	IP     string `json:"ip"`
-	Spec   string `json:"spec"`
-	Status string `json:"status" enum:"active,stopped"`
-	Notes  string `json:"notes"`
+	ID string `json:"id" minLength:"1"`
+	HostFieldsDTO
 }
 
 type HostCreateBatchDTO struct {
@@ -81,7 +82,8 @@ type DependencyAssetBatchDTO struct {
 	Items []DependencyAssetDTO `json:"items" nullable:"false"`
 }
 
-type DependencyAssetCreateDTO struct {
+// DependencyAssetFieldsDTO carries the writable asset fields shared by create and update.
+type DependencyAssetFieldsDTO struct {
 	Name            string `json:"name" minLength:"1"`
 	AssetKind       string `json:"assetKind,omitempty" enum:"repository,service,component,document,other"`
 	AssetType       string `json:"assetType,omitempty" enum:"owned,opensource,closed_source,saas,third_party,internal_blackbox,middleware"`
@@ -97,21 +99,13 @@ type DependencyAssetCreateDTO struct {
 	Notes           string `json:"notes,omitempty"`
 }
 
+type DependencyAssetCreateDTO struct {
+	DependencyAssetFieldsDTO
+}
+
 type DependencyAssetUpdateDTO struct {
-	ID              string `json:"id" minLength:"1"`
-	Name            string `json:"name" minLength:"1"`
-	AssetKind       string `json:"assetKind" enum:"repository,service,component,document,other"`
-	AssetType       string `json:"assetType" enum:"owned,opensource,closed_source,saas,third_party,internal_blackbox,middleware"`
-	Provider        string `json:"provider" enum:"manual,github,gitlab,gitea,vendor,internal,other"`
-	URL             string `json:"url,omitempty" format:"uri"`
-	FullName        string `json:"fullName"`
-	ExternalID      string `json:"externalId"`
-	Visibility      string `json:"visibility" enum:"unknown,private,public,internal"`
-	Controllability string `json:"controllability" enum:"unknown,full,partial,vendor,none"`
-	Status          string `json:"status" enum:"active,disabled"`
-	Description     string `json:"description"`
-	Metadata        string `json:"metadata"`
-	Notes           string `json:"notes"`
+	ID string `json:"id" minLength:"1"`
+	DependencyAssetFieldsDTO
 }
 
 type DependencyAssetCreateBatchDTO struct {
@@ -231,7 +225,8 @@ type PortGroupBatchDTO struct {
 	Items []PortGroupDTO `json:"items" nullable:"false"`
 }
 
-type PortGroupCreateDTO struct {
+// PortGroupFieldsDTO carries the writable port group fields shared by create and update.
+type PortGroupFieldsDTO struct {
 	HostID           string                            `json:"hostId,omitempty"`
 	PortPrefix       int                               `json:"portPrefix,omitempty" minimum:"1000" maximum:"5999"`
 	EnvironmentName  string                            `json:"environmentName,omitempty"`
@@ -247,21 +242,13 @@ type PortGroupCreateDTO struct {
 	RepositoryLinks  []PortGroupRepositoryLinkInputDTO `json:"repositoryLinks,omitempty" nullable:"false"`
 }
 
+type PortGroupCreateDTO struct {
+	PortGroupFieldsDTO
+}
+
 type PortGroupUpdateDTO struct {
-	ID               string                            `json:"id" minLength:"1"`
-	HostID           string                            `json:"hostId"`
-	PortPrefix       int                               `json:"portPrefix" minimum:"1000" maximum:"5999"`
-	EnvironmentName  string                            `json:"environmentName"`
-	EnvironmentOwner string                            `json:"environmentOwner"`
-	RuntimeMode      string                            `json:"runtimeMode" enum:"dind,host"`
-	RuntimeName      string                            `json:"runtimeName"`
-	ServiceIP        string                            `json:"serviceIp"`
-	Status           string                            `json:"status" enum:"available,planned,running,reserved,stopped"`
-	Tags             string                            `json:"tags"`
-	Notes            string                            `json:"notes"`
-	Slots            []PortSlotInputDTO                `json:"slots" nullable:"false"`
-	AssetLinks       []PortGroupAssetLinkInputDTO      `json:"assetLinks" nullable:"false"`
-	RepositoryLinks  []PortGroupRepositoryLinkInputDTO `json:"repositoryLinks" nullable:"false"`
+	ID string `json:"id" minLength:"1"`
+	PortGroupFieldsDTO
 }
 
 type PortGroupCreateBatchDTO struct {
@@ -320,7 +307,8 @@ type ServiceGroupBatchDTO struct {
 	Items []ServiceGroupDTO `json:"items" nullable:"false"`
 }
 
-type ServiceGroupCreateDTO struct {
+// ServiceGroupFieldsDTO carries the writable service group fields shared by create and update.
+type ServiceGroupFieldsDTO struct {
 	Name        string                          `json:"name" minLength:"1"`
 	Kind        string                          `json:"kind,omitempty" enum:"service,cluster,stack,other"`
 	Status      string                          `json:"status,omitempty" enum:"active,planned,stopped"`
@@ -329,14 +317,13 @@ type ServiceGroupCreateDTO struct {
 	PortGroups  []ServiceGroupPortGroupInputDTO `json:"portGroups,omitempty" nullable:"false"`
 }
 
+type ServiceGroupCreateDTO struct {
+	ServiceGroupFieldsDTO
+}
+
 type ServiceGroupUpdateDTO struct {
-	ID          string                          `json:"id" minLength:"1"`
-	Name        string                          `json:"name" minLength:"1"`
-	Kind        string                          `json:"kind" enum:"service,cluster,stack,other"`
-	Status      string                          `json:"status" enum:"active,planned,stopped"`
-	Description string                          `json:"description"`
-	Notes       string                          `json:"notes"`
-	PortGroups  []ServiceGroupPortGroupInputDTO `json:"portGroups" nullable:"false"`
+	ID string `json:"id" minLength:"1"`
+	ServiceGroupFieldsDTO
 }
 
 type ServiceGroupCreateBatchDTO struct {

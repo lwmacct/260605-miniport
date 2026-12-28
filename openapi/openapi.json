@@ -450,18 +450,7 @@
         },
         "required": [
           "id",
-          "name",
-          "assetKind",
-          "assetType",
-          "provider",
-          "fullName",
-          "externalId",
-          "visibility",
-          "controllability",
-          "status",
-          "description",
-          "metadata",
-          "notes"
+          "name"
         ],
         "type": "object"
       },
@@ -1052,11 +1041,7 @@
         },
         "required": [
           "id",
-          "name",
-          "ip",
-          "spec",
-          "status",
-          "notes"
+          "name"
         ],
         "type": "object"
       },
@@ -1619,20 +1604,7 @@
           }
         },
         "required": [
-          "id",
-          "hostId",
-          "portPrefix",
-          "environmentName",
-          "environmentOwner",
-          "runtimeMode",
-          "runtimeName",
-          "serviceIp",
-          "status",
-          "tags",
-          "notes",
-          "slots",
-          "assetLinks",
-          "repositoryLinks"
+          "id"
         ],
         "type": "object"
       },
@@ -2069,12 +2041,7 @@
         },
         "required": [
           "id",
-          "name",
-          "kind",
-          "status",
-          "description",
-          "notes",
-          "portGroups"
+          "name"
         ],
         "type": "object"
       }

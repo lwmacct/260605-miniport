@@ -2,15 +2,19 @@ package handler
 
 import "github.com/lwmacct/260605-miniport/internal/service"
 
-func ToHostCreatePayload(input HostCreateDTO) service.HostPayload {
+func ToHostPayload(input HostFieldsDTO) service.HostPayload {
 	return service.HostPayload{Name: input.Name, IP: input.IP, Spec: input.Spec, Status: input.Status, Notes: input.Notes}
 }
 
-func ToHostUpdatePayload(input HostUpdateDTO) service.HostUpdateInput {
-	return service.HostUpdateInput{ID: input.ID, Payload: service.HostPayload{Name: input.Name, IP: input.IP, Spec: input.Spec, Status: input.Status, Notes: input.Notes}}
+func ToHostCreatePayload(input HostCreateDTO) service.HostPayload {
+	return ToHostPayload(input.HostFieldsDTO)
 }
 
-func ToDependencyAssetCreatePayload(input DependencyAssetCreateDTO) service.DependencyAssetPayload {
+func ToHostUpdatePayload(input HostUpdateDTO) service.HostUpdateInput {
+	return service.HostUpdateInput{ID: input.ID, Payload: ToHostPayload(input.HostFieldsDTO)}
+}
+
+func ToDependencyAssetPayload(input DependencyAssetFieldsDTO) service.DependencyAssetPayload {
 	return service.DependencyAssetPayload{
 		Name: input.Name, AssetKind: input.AssetKind, AssetType: input.AssetType, Provider: input.Provider,
 		URL: input.URL, FullName: input.FullName, ExternalID: input.ExternalID, Visibility: input.Visibility,
@@ -19,16 +23,15 @@ func ToDependencyAssetCreatePayload(input DependencyAssetCreateDTO) service.Depe
 	}
 }
 
-func ToDependencyAssetUpdatePayload(input DependencyAssetUpdateDTO) service.DependencyAssetUpdateInput {
-	return service.DependencyAssetUpdateInput{ID: input.ID, Payload: service.DependencyAssetPayload{
-		Name: input.Name, AssetKind: input.AssetKind, AssetType: input.AssetType, Provider: input.Provider,
-		URL: input.URL, FullName: input.FullName, ExternalID: input.ExternalID, Visibility: input.Visibility,
-		Controllability: input.Controllability, Status: input.Status, Description: input.Description,
-		Metadata: input.Metadata, Notes: input.Notes,
-	}}
+func ToDependencyAssetCreatePayload(input DependencyAssetCreateDTO) service.DependencyAssetPayload {
+	return ToDependencyAssetPayload(input.DependencyAssetFieldsDTO)
 }
 
-func ToPortGroupCreatePayload(input PortGroupCreateDTO) service.PortGroupPayload {
+func ToDependencyAssetUpdatePayload(input DependencyAssetUpdateDTO) service.DependencyAssetUpdateInput {
+	return service.DependencyAssetUpdateInput{ID: input.ID, Payload: ToDependencyAssetPayload(input.DependencyAssetFieldsDTO)}
+}
+
+func ToPortGroupPayload(input PortGroupFieldsDTO) service.PortGroupPayload {
 	return service.PortGroupPayload{
 		HostID: input.HostID, PortPrefix: input.PortPrefix, EnvironmentName: input.EnvironmentName,
 		EnvironmentOwner: input.EnvironmentOwner, RuntimeMode: input.RuntimeMode, RuntimeName: input.RuntimeName,
@@ -38,14 +41,12 @@ func ToPortGroupCreatePayload(input PortGroupCreateDTO) service.PortGroupPayload
 	}
 }
 
+func ToPortGroupCreatePayload(input PortGroupCreateDTO) service.PortGroupPayload {
+	return ToPortGroupPayload(input.PortGroupFieldsDTO)
+}
+
 func ToPortGroupUpdatePayload(input PortGroupUpdateDTO) service.PortGroupUpdateInput {
-	return service.PortGroupUpdateInput{ID: input.ID, Payload: service.PortGroupPayload{
-		HostID: input.HostID, PortPrefix: input.PortPrefix, EnvironmentName: input.EnvironmentName,
-		EnvironmentOwner: input.EnvironmentOwner, RuntimeMode: input.RuntimeMode, RuntimeName: input.RuntimeName,
-		ServiceIP: input.ServiceIP, Status: input.Status, Tags: input.Tags, Notes: input.Notes,
-		Slots: ToPortSlotPayloads(input.Slots), AssetLinks: ToAssetLinkPayloads(input.AssetLinks),
-		RepositoryLinks: ToRepositoryLinkPayloads(input.RepositoryLinks),
-	}}
+	return service.PortGroupUpdateInput{ID: input.ID, Payload: ToPortGroupPayload(input.PortGroupFieldsDTO)}
 }
 
 func ToPortSlotPayloads(values []PortSlotInputDTO) []service.PortSlotPayload {
@@ -81,18 +82,19 @@ func ToRepositoryLinkPayloads(values []PortGroupRepositoryLinkInputDTO) []servic
 	return out
 }
 
-func ToServiceGroupCreatePayload(input ServiceGroupCreateDTO) service.ServiceGroupPayload {
+func ToServiceGroupPayload(input ServiceGroupFieldsDTO) service.ServiceGroupPayload {
 	return service.ServiceGroupPayload{
 		Name: input.Name, Kind: input.Kind, Status: input.Status, Description: input.Description,
 		Notes: input.Notes, PortGroups: ToServiceGroupPortGroupPayloads(input.PortGroups),
 	}
 }
 
+func ToServiceGroupCreatePayload(input ServiceGroupCreateDTO) service.ServiceGroupPayload {
+	return ToServiceGroupPayload(input.ServiceGroupFieldsDTO)
+}
+
 func ToServiceGroupUpdatePayload(input ServiceGroupUpdateDTO) service.ServiceGroupUpdateInput {
-	return service.ServiceGroupUpdateInput{ID: input.ID, Payload: service.ServiceGroupPayload{
-		Name: input.Name, Kind: input.Kind, Status: input.Status, Description: input.Description,
-		Notes: input.Notes, PortGroups: ToServiceGroupPortGroupPayloads(input.PortGroups),
-	}}
+	return service.ServiceGroupUpdateInput{ID: input.ID, Payload: ToServiceGroupPayload(input.ServiceGroupFieldsDTO)}
 }
 
 func ToServiceGroupPortGroupPayloads(values []ServiceGroupPortGroupInputDTO) []service.ServiceGroupPortGroupPayload {
