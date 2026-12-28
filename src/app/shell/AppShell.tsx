@@ -7,7 +7,7 @@ import {
   type WorkbenchNavEntry,
 } from "@lwmacct/260627-antd-workbench";
 import { Space } from "antd";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { GithubOutlined, KeyOutlined } from "@ant-design/icons";
 import { appPaths, topNavFromPathname, type TopNavKey } from "../router/navigation";
@@ -34,12 +34,9 @@ export function AppShell() {
   const { locale } = useWorkbenchLocale();
   const activeNavKey = topNavFromPathname(location.pathname);
   const isFlushContent = activeNavKey === "console" || activeNavKey === "settings";
-  const [optimisticActiveKey, setOptimisticActiveKey] = useState<TopNavKey>();
-  const visibleActiveKey = optimisticActiveKey ?? activeNavKey;
-
-  useEffect(() => {
-    setOptimisticActiveKey(undefined);
-  }, [location.pathname]);
+  const [optimistic, setOptimistic] = useState<{ key: TopNavKey; path: string } | null>(null);
+  const visibleActiveKey =
+    optimistic && optimistic.path === location.pathname ? optimistic.key : activeNavKey;
 
   function handleNavigate(key: string) {
     const navKey = key as TopNavKey;
@@ -47,7 +44,7 @@ export function AppShell() {
     if (!target) {
       return;
     }
-    setOptimisticActiveKey(navKey);
+    setOptimistic({ key: navKey, path: location.pathname });
     if (target !== location.pathname) {
       navigate(target);
     }

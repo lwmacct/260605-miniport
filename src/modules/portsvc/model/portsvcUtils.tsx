@@ -33,13 +33,16 @@ export function portGroupLabel(group?: Pick<PortGroupItem, "portPrefix"> | null)
   return group ? String(group.portPrefix) : "-";
 }
 
-export function buildStats(
-  groups: PortGroupItem[],
-  hosts: unknown[],
-  assets: DependencyAssetItem[],
-  repositories: GitHubRepositoryItem[],
-  serviceGroups: ServiceGroupItem[] = [],
-) {
+type StatsInput = {
+  assets: DependencyAssetItem[];
+  groups: PortGroupItem[];
+  hosts?: unknown[];
+  repositories: GitHubRepositoryItem[];
+  serviceGroups?: ServiceGroupItem[];
+};
+
+export function buildStats(input: StatsInput) {
+  const { assets, groups, hosts = [], repositories, serviceGroups = [] } = input;
   return {
     groups: groups.length,
     hosts: hosts.length,

@@ -8,7 +8,9 @@
     "dev": "vite",
     "generate:api": "go run ./cmd/openapi && pnpm --dir tools/openapi exec openapi-typescript ../../openapi/openapi.json -o ../../src/shared/api/schema.gen.ts",
     "preview": "vite preview",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "lint": "oxlint",
+    "test": "vitest run"
   },
   "engines": {
     "npm": "please-use-pnpm"
@@ -26,11 +28,17 @@
     "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.99.0",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }

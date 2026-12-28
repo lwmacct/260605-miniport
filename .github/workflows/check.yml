@@ -43,6 +43,12 @@ jobs:
       - name: Check API contract
         run: pnpm check:api
 
+      - name: Lint frontend
+        run: pnpm lint
+
+      - name: Test frontend
+        run: pnpm test
+
       - name: Test backend
         run: go test -count=1 ./...
 

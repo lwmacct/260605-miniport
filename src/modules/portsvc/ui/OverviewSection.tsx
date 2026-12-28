@@ -44,7 +44,7 @@ export function OverviewSection({
       </Row>
       {stats.groups === 0 ? (
         <Empty description="还没有端口组">
-		  <Button type="primary" icon={<PlusOutlined />} onClick={onCreateGroup}>
+          <Button type="primary" icon={<PlusOutlined />} onClick={onCreateGroup}>
             新建端口组
           </Button>
         </Empty>

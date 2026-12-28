@@ -1,37 +1,56 @@
 import { DeleteOutlined, GithubOutlined, PlusOutlined, SaveOutlined } from "@ant-design/icons";
 import { Button, Col, Drawer, Form, Input, InputNumber, Row, Select, Space, Tabs } from "antd";
-import type { FormInstance, FormListFieldData, FormListOperation } from "antd/es/form";
+import type { FormListFieldData, FormListOperation } from "antd/es/form";
+import { useEffect } from "react";
 import {
   relationTypeOptions,
   runtimeModeOptions,
   slotKindOptions,
   statusOptions,
 } from "../model/portsvcConstants";
-import type { DependencyAssetItem, GitHubRepositoryItem, HostItem, PortGroupForm, PortGroupItem } from "../model/portsvcTypes";
+import {
+  useDependencyAssetsQuery,
+  useGitHubRepositoriesQuery,
+  useHostsQuery,
+} from "../model/portsvcQueries";
+import { useSavePortGroup } from "../model/portsvcMutations";
+import type { PortGroupForm, PortGroupItem } from "../model/portsvcTypes";
 
-type ServiceDrawerProps = {
-  editingGroup: PortGroupItem | null;
-  dependencyAssets: DependencyAssetItem[];
-  form: FormInstance<PortGroupForm>;
-  hosts: HostItem[];
-  repositories: GitHubRepositoryItem[];
+type PortGroupDrawerProps = {
+  editing: PortGroupItem | null;
   onClose: () => void;
-  onSave: (values: PortGroupForm) => void;
-  open: boolean;
-  saving: boolean;
 };
 
-export function ServiceDrawer({
-  editingGroup,
-  dependencyAssets,
-  form,
-  hosts,
-  repositories,
-  onClose,
-  onSave,
-  open,
-  saving,
-}: ServiceDrawerProps) {
+export function PortGroupDrawer({ editing, onClose }: PortGroupDrawerProps) {
+  const [form] = Form.useForm<PortGroupForm>();
+  const hostsQuery = useHostsQuery();
+  const dependencyAssetsQuery = useDependencyAssetsQuery();
+  const repositoriesQuery = useGitHubRepositoriesQuery();
+  const saveGroup = useSavePortGroup();
+  const hosts = hostsQuery.data ?? [];
+  const dependencyAssets = dependencyAssetsQuery.data ?? [];
+  const repositories = repositoriesQuery.data ?? [];
+
+  useEffect(() => {
+    if (editing) {
+      form.setFieldsValue({
+        ...editing,
+        slots: editing.slots,
+        assetLinks: editing.assetLinks,
+        repositoryLinks: editing.repositoryLinks,
+      });
+      return;
+    }
+    form.resetFields();
+    form.setFieldsValue({
+      runtimeMode: "dind",
+      status: "available",
+      slots: [],
+      assetLinks: [],
+      repositoryLinks: [],
+    });
+  }, [editing, form]);
+
   const portPrefix = Form.useWatch("portPrefix", form);
   const start = typeof portPrefix === "number" && portPrefix > 0 ? portPrefix * 10 : 10000;
   const portOptions = Array.from({ length: 10 }, (_, idx) => {
@@ -39,7 +58,7 @@ export function ServiceDrawer({
     return { value: port, label: String(port) };
   });
   const repositoryOptions = new Map(repositories.map((repository) => [repository.id, repository]));
-  for (const link of editingGroup?.repositoryLinks ?? []) {
+  for (const link of editing?.repositoryLinks ?? []) {
     if (link.repository) {
       repositoryOptions.set(link.repository.id, link.repository);
     }
@@ -47,17 +66,23 @@ export function ServiceDrawer({
 
   return (
     <Drawer
-      title={editingGroup ? "编辑端口组" : "新建端口组"}
-      open={open}
+      title={editing ? "编辑端口组" : "新建端口组"}
+      open
       size="large"
       onClose={onClose}
       extra={
-        <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={() => form.submit()}>
+        <Button type="primary" icon={<SaveOutlined />} loading={saveGroup.isPending} onClick={() => form.submit()}>
           保存
         </Button>
       }
     >
-      <Form form={form} layout="vertical" onFinish={onSave}>
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={(values: PortGroupForm) =>
+          saveGroup.mutate({ editing, group: values }, { onSuccess: () => onClose() })
+        }
+      >
         <Tabs
           items={[
             {

@@ -1,9 +1,18 @@
+import type { PortsvcQuery } from "./portsvcTypes";
+
 export const statusOptions = [
   { value: "available", label: "可用" },
   { value: "planned", label: "规划中" },
   { value: "running", label: "运行中" },
   { value: "reserved", label: "保留" },
   { value: "stopped", label: "停用" },
+];
+
+export const portGroupSortOptions: { label: string; value: NonNullable<PortsvcQuery["sort"]> }[] = [
+  { label: "端口", value: "port" },
+  { label: "运行环境", value: "environment" },
+  { label: "状态", value: "status" },
+  { label: "最近更新", value: "updated_desc" },
 ];
 
 export const serviceGroupStatusOptions = [

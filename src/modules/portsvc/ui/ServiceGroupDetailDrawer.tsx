@@ -8,7 +8,7 @@ import { statusTag } from "../model/portsvcUtils";
 type ServiceGroupDetailDrawerProps = {
   groups: PortGroupItem[];
   onClose: () => void;
-  onDelete: (group: ServiceGroupItem) => Promise<void>;
+  onDelete: (group: ServiceGroupItem) => void;
   onEdit: (group: ServiceGroupItem) => void;
   serviceGroup: ServiceGroupItem | null;
 };

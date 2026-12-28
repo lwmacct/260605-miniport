@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
 import {
   loadDependencyAssets,
   loadGitHubRepositories,
@@ -45,4 +46,9 @@ export function usePortGroupsQuery(query: PortsvcQuery) {
     queryFn: () => loadPortGroups(query),
     placeholderData: keepPreviousData,
   });
+}
+
+export function useRefreshPortsvc() {
+  const queryClient = useQueryClient();
+  return useCallback(() => queryClient.invalidateQueries({ queryKey: portsvcKeys.all }), [queryClient]);
 }

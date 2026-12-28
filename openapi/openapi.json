@@ -454,7 +454,6 @@
           "assetKind",
           "assetType",
           "provider",
-          "url",
           "fullName",
           "externalId",
           "visibility",

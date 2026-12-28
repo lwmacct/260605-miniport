@@ -381,7 +381,7 @@ export interface components {
             /** @enum {string} */
             status: "active" | "disabled";
             /** Format: uri */
-            url: string;
+            url?: string;
             /** @enum {string} */
             visibility: "unknown" | "private" | "public" | "internal";
         };

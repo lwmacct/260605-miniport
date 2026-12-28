@@ -45,7 +45,7 @@ export function GitHubSettingsRoute() {
       message.success("GitHub 已连接，仓库同步完成");
       void queryClient.invalidateQueries({ queryKey: githubKeys.all });
     }
-  }, [location.search, queryClient]);
+  }, [location.search, message, queryClient]);
 
   async function connect() {
     try {

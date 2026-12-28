@@ -122,8 +122,8 @@ export function saveDependencyAsset(asset: Partial<DependencyAssetItem>, editing
     notes: asset.notes ?? "",
     provider: asset.provider ?? "manual",
     status: asset.status ?? "active",
-    url: asset.url ?? "",
     visibility: asset.visibility ?? "unknown",
+    ...(asset.url ? { url: asset.url } : {}),
   } satisfies Schema["DependencyAssetCreateDTO"];
   if (editingAsset) {
     const update = { ...payload, id: editingAsset.id } satisfies Schema["DependencyAssetUpdateDTO"];

@@ -8,7 +8,7 @@ import { portGroupLabel, runtimeTag, splitTags } from "../model/portsvcUtils";
 type ServiceDetailDrawerProps = {
   group: PortGroupItem | null;
   onClose: () => void;
-  onDelete: (group: PortGroupItem) => Promise<void>;
+  onDelete: (group: PortGroupItem) => void;
   onEdit: (group: PortGroupItem) => void;
   serviceGroups: ServiceGroupItem[];
 };

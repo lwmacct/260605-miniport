@@ -103,7 +103,7 @@ type DependencyAssetUpdateDTO struct {
 	AssetKind       string `json:"assetKind" enum:"repository,service,component,document,other"`
 	AssetType       string `json:"assetType" enum:"owned,opensource,closed_source,saas,third_party,internal_blackbox,middleware"`
 	Provider        string `json:"provider" enum:"manual,github,gitlab,gitea,vendor,internal,other"`
-	URL             string `json:"url" format:"uri"`
+	URL             string `json:"url,omitempty" format:"uri"`
 	FullName        string `json:"fullName"`
 	ExternalID      string `json:"externalId"`
 	Visibility      string `json:"visibility" enum:"unknown,private,public,internal"`
