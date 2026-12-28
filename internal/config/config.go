@@ -72,6 +72,7 @@ type ServerHTTPTLS struct {
 	DefaultCertificate string                        `json:"default-certificate" desc:"未匹配 SNI 时使用的证书 ID"`
 	PollInterval       time.Duration                 `json:"poll-interval" desc:"证书来源兜底轮询间隔"`
 	RetryInterval      time.Duration                 `json:"retry-interval" desc:"证书重载失败后的重试间隔"`
+	ReloadTimeout      time.Duration                 `json:"reload-timeout" desc:"单次证书加载的超时时间，0 表示不限制"`
 }
 
 func (c ServerHTTPTLS) ReloadConfig() tlsreload.Config {
@@ -80,7 +81,18 @@ func (c ServerHTTPTLS) ReloadConfig() tlsreload.Config {
 		DefaultCertificate: c.DefaultCertificate,
 		PollInterval:       c.PollInterval,
 		RetryInterval:      c.RetryInterval,
+		ReloadTimeout:      c.ReloadTimeout,
 	}
+}
+
+// Validate runs after every cfgm load and rejects unusable TLS settings before
+// the process opens a database or a listener.
+func (c Config) Validate() error {
+	tls := c.Server.HTTP.TLS
+	if !tls.Enabled {
+		return nil
+	}
+	return tls.ReloadConfig().Validate()
 }
 
 func DefaultConfig() Config {
@@ -141,7 +153,8 @@ func DefaultConfig() Config {
 							PrivateKey:  "${APP_DATA:-.local/data}/ssl/privkey.pem",
 						},
 					},
-					PollInterval: 3 * time.Second,
+					PollInterval:  3 * time.Second,
+					ReloadTimeout: 30 * time.Second,
 				},
 				TrustedProxies:  nil,
 				ReadTimeout:     15 * time.Second,

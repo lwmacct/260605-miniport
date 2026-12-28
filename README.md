@@ -10,17 +10,19 @@ Miniport 是一个端口服务资产管理应用，用来管理宿主机、固�
 - `internal/service`: portsvc 业务规则和应用服务
 - `internal/repository`: portsvc 数据访问、record 和当前 schema；业务表不保存登录身份
 - `internal/infra/*`: portsvc schema 辅助和前端静态资源托管
-- `src/app|src/pages|src/domains|src/shared`: 前端应用壳、页面、领域和共享层
+- `src/app`: 前端应用壳、路由、认证与 Provider
+- `src/modules`: 按领域拆分的 console、portsvc、github、settings 模块，每个模块自带 api、model、ui 与路由
+- `src/shared`: 生成的 API 契约、客户端与共享样式
 
 <!--TOC-->
 
 ## Table of Contents
 
-- [数据模型](#数据模型) `:27+12`
-- [GitHub App](#github-app) `:39+12`
-- [单操作员认证](#单操作员认证) `:51+14`
-- [本地运行](#本地运行) `:65+29`
-- [API](#api) `:94+33`
+- [数据模型](#数据模型) `:29+12`
+- [GitHub App](#github-app) `:41+12`
+- [单操作员认证](#单操作员认证) `:53+14`
+- [本地运行](#本地运行) `:67+41`
+- [API](#api) `:108+33`
 
 <!--TOC-->
 
@@ -72,12 +74,24 @@ pnpm generate:api
 pnpm run dev
 ```
 
+提交前的本地闸门：
+
+```bash
+pnpm lint
+pnpm test
+pnpm typecheck
+go test -count=1 ./...
+golangci-lint run
+```
+
 后端默认监听 `:40238`。Vite 默认监听 `:40239`，并把 `/api` 和 `/authme` 代理到后端。
 
 前端使用 hash 路由。主要页面入口：
 
 ```text
 http://localhost:40239/#/console/overview
+http://localhost:40239/#/console/hosts
+http://localhost:40239/#/console/port-groups
 http://localhost:40239/#/console/projects
 http://localhost:40239/#/console/service-groups
 http://localhost:40239/#/console/dependencies

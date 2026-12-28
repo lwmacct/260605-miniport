@@ -13,9 +13,6 @@ import (
 )
 
 func (app *App) Run(ctx context.Context) error {
-	if err := app.validateHTTPTLS(); err != nil {
-		return err
-	}
 	deps, err := newDependencies(ctx, app.cfg)
 	if err != nil {
 		return err

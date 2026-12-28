@@ -1,11 +1,13 @@
+import { consoleSectionPath } from "@/modules/console/sections";
+
 export const appPaths = {
-  console: "/console/overview",
-  consoleDependencies: "/console/dependencies",
-  consoleHosts: "/console/hosts",
-  consoleOverview: "/console/overview",
-  consolePortGroups: "/console/port-groups",
-  consoleProjects: "/console/projects",
-  consoleServiceGroups: "/console/service-groups",
+  console: consoleSectionPath("overview"),
+  consoleDependencies: consoleSectionPath("dependencies"),
+  consoleHosts: consoleSectionPath("hosts"),
+  consoleOverview: consoleSectionPath("overview"),
+  consolePortGroups: consoleSectionPath("port-groups"),
+  consoleProjects: consoleSectionPath("projects"),
+  consoleServiceGroups: consoleSectionPath("service-groups"),
   settings: "/settings/appearance",
   settingsGitHub: "/settings/github",
 } as const;

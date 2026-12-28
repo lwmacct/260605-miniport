@@ -88,6 +88,7 @@ server:
       default-certificate: "default" # 未匹配 SNI 时使用的证书 ID
       poll-interval: 3s # 证书来源兜底轮询间隔
       retry-interval: 0s # 证书重载失败后的重试间隔
+      reload-timeout: 30s # 单次证书加载的超时时间，0 表示不限制
 
     # 可信 HTTP 反向代理 CIDR/IP 列表
     trusted-proxies: []
