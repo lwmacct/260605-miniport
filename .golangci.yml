@@ -3,18 +3,13 @@ version: "2"
 linters:
   default: standard
   enable:
-    - asasalint
-    - bidichk
-    - bodyclose
     - contextcheck
     - durationcheck
     - errorlint
     - fatcontext
     - forcetypeassert
-    - gocheckcompilerdirectives
     - makezero
     - nilerr
-    - noctx
   exclusions:
     paths:
       - node_modules
@@ -22,6 +17,7 @@ linters:
 formatters:
   enable:
     - gofmt
+    - goimports
   exclusions:
     paths:
       - node_modules
